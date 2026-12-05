@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "check:repos": "tsx scripts/verify-repos.ts",
+    "check:repos:live": "tsx scripts/verify-repos.ts --live",
     "api:generate": "tsx scripts/generate-api.ts",
     "prebuild": "npm run check:repos && npm run api:generate",
     "build": "vite build",

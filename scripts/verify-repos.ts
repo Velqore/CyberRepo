@@ -107,6 +107,11 @@ async function main() {
   }
   console.log(`✅ Category Integrity Verified: All repos belong to valid categories.`);
 
+  if (!process.argv.includes('--live')) {
+    console.log('\n⏭️ Skipping live URL checks. Run with --live to verify repository availability.');
+    return;
+  }
+
   console.log(`\n🌐 Checking live status of all repositories...`);
   const dead: Result[] = [];
   const active: Result[] = [];
