@@ -127,14 +127,16 @@ const colorClasses: Record<string, { badge: string; glow: string; border: string
 };
 
 function useBookmarks() {
-  const [bookmarks, setBookmarks] = useState<Set<string>>(() => {
+  const [bookmarks, setBookmarks] = useState<Set<string>>(() => new Set(['repo-velqore-1', 'repo-velqore-2']));
+
+  useEffect(() => {
     try {
       const stored = localStorage.getItem('cyberrepo_bookmarks');
-      return new Set(stored ? JSON.parse(stored) : ['repo-velqore-1', 'repo-velqore-2']);
+      if (stored) setBookmarks(new Set(JSON.parse(stored)));
     } catch {
-      return new Set(['repo-velqore-1', 'repo-velqore-2']);
+      setBookmarks(new Set(['repo-velqore-1', 'repo-velqore-2']));
     }
-  });
+  }, []);
 
   const toggle = useCallback((repoId: string) => {
     setBookmarks((prev) => {
@@ -211,11 +213,11 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    async function loadData() {
+    async function loadData(client: NonNullable<typeof supabase>) {
       try {
         const [catRes, repoRes] = await Promise.all([
-          supabase.from('categories').select('*').order('sort_order'),
-          supabase.from('repositories').select('*').order('stars', { ascending: false }),
+          client.from('categories').select('*').order('sort_order'),
+          client.from('repositories').select('*').order('stars', { ascending: false }),
         ]);
 
         if (catRes.data && catRes.data.length > 0) {
@@ -249,7 +251,8 @@ export default function App() {
         setLoading(false);
       }
     }
-    loadData();
+
+    if (supabase) void loadData(supabase);
   }, []);
 
   // Universal Debounced GitHub search

@@ -2,13 +2,13 @@
 
 <!-- Animated Header Title via Readme Typing SVG (100% GitHub Proxy Compatible) -->
 <h1 align="center">
-  <a href="https://cyberrepos.vercel.app">
+  <a href="https://cyberrepo.dpdns.org">
     <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=36&duration=2400&pause=1000&color=22D3EE&center=true&vCenter=true&width=750&height=70&lines=%E2%9A%A1+CYBERREPO+HUB+%E2%9A%A1;MULTI-ECOSYSTEM+DEVELOPER+VAULT;UNIVERSAL+GITHUB+RADAR" alt="CyberRepo Hub" />
   </a>
 </h1>
 
 <!-- Animated Subtitle Tagline Banner -->
-<a href="https://cyberrepos.vercel.app">
+<a href="https://cyberrepo.dpdns.org">
   <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=18&duration=2200&pause=800&color=A855F7&center=true&vCenter=true&width=750&height=45&lines=%F0%9F%9B%A1%EF%B8%8F+Cybersecurity+%26+Red+Team+Arsenal;%F0%9F%A4%96+AI+%26+Autonomous+Agents+Vault;%E2%9A%A1+Full-Stack+Web+%26+DevOps+Radar;%F0%9F%91%A4+Curated+%26+Maintained+by+Velqore" alt="Typing Subtitle" />
 </a>
 
@@ -16,7 +16,7 @@
 
 <!-- Animated Neon Shields & Badges -->
 <p align="center">
-  <a href="https://cyberrepos.vercel.app"><img src="https://img.shields.io/badge/RADAR_RADAR-ONLINE-06b6d4?style=for-the-badge&logo=radar&logoColor=white" alt="Live Radar"></a>
+  <a href="https://cyberrepo.dpdns.org"><img src="https://img.shields.io/badge/RADAR_RADAR-ONLINE-06b6d4?style=for-the-badge&logo=radar&logoColor=white" alt="Live Radar"></a>
   <a href="https://github.com/Velqore/CyberRepo"><img src="https://img.shields.io/badge/BUILD-PASSING-10b981?style=for-the-badge&logo=githubactions&logoColor=white" alt="Build Status"></a>
   <a href="#-tech-stack--tooling"><img src="https://img.shields.io/badge/STACK-REACT_18_%7C_TS_5.5-8b5cf6?style=for-the-badge&logo=react&logoColor=white" alt="Tech Stack"></a>
   <a href="Dockerfile"><img src="https://img.shields.io/badge/CONTAINER-DOCKER_READY-0284c7?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Ready"></a>
@@ -25,7 +25,7 @@
 
 <!-- Interactive Button Bar -->
 <p align="center">
-  <a href="https://cyberrepos.vercel.app">
+  <a href="https://cyberrepo.dpdns.org">
     <img src="https://img.shields.io/badge/🌐_LAUNCH_LIVE_HUB-0f172a?style=for-the-badge&logo=vercel&logoColor=22d3ee&labelColor=06080d" alt="Launch Live Hub" />
   </a>
   &nbsp;&nbsp;

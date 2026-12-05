@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SITE_URL } from '@/lib/site';
 import {
   Terminal,
   Copy,
@@ -32,7 +33,7 @@ export function ApiModal({ isOpen, onClose, initialRepoName }: ApiModalProps) {
 
   if (!isOpen) return null;
 
-  const domain = typeof window !== 'undefined' ? window.location.origin : 'https://velqore.github.io/CyberRepo';
+  const domain = SITE_URL;
 
   const endpoints = [
     {
