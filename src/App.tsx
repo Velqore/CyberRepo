@@ -582,12 +582,6 @@ export default function App() {
                     icon: UserCheck,
                     badge: 'VELQORE',
                   },
-                  {
-                    id: 'favorites' as ActiveView,
-                    label: 'Saved',
-                    icon: Bookmark,
-                    count: bookmarks.size,
-                  },
                   { id: 'stats' as ActiveView, label: 'Analytics', icon: BarChart3 },
                 ].map(({ id, label, icon: Icon, count, badge }) => (
                   <button
@@ -632,6 +626,16 @@ export default function App() {
                 </button>
               </nav>
 
+              <a
+                href="https://github.com/Velqore/CyberRepo"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-850 text-xs font-medium text-amber-300 transition-all border border-amber-500/30 hover:border-amber-400/60 shadow-sm"
+              >
+                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                <span>Star on GitHub</span>
+              </a>
+
               <button
                 onClick={() => setActiveView('creator')}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-850 text-xs font-medium text-zinc-200 transition-all border border-zinc-800 hover:border-cyan-500/40 shadow-sm"
@@ -655,7 +659,6 @@ export default function App() {
         {[
           { id: 'browse' as ActiveView, label: 'Ecosystems', icon: Compass },
           { id: 'creator' as ActiveView, label: 'Creator', icon: UserCheck },
-          { id: 'favorites' as ActiveView, label: `Saved (${bookmarks.size})`, icon: Bookmark },
           { id: 'stats' as ActiveView, label: 'Analytics', icon: BarChart3 },
         ].map(({ id, label, icon: Icon }) => (
           <button
