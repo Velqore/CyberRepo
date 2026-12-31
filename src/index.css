@@ -443,3 +443,10 @@ html {
   .repo-card:active { transform: scale(0.985); }
   .auth-banner { animation: page-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
 }
+
+/* Phone sign-in bottom sheet: transform/opacity only */
+@keyframes signin-sheet-in {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.signin-sheet { animation: signin-sheet-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) both; }

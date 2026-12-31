@@ -694,7 +694,29 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const { user: authUser, signInWithGoogle, signOut } = useAuth();
+  const { user: authUser, authLoading, signInWithGoogle, signOut } = useAuth();
+
+  // Phone sign-in popup (bottom sheet): signed-out phone users get one
+  // dismissible prompt; "Later" is remembered for a day. Header button stays.
+  const [signInPopupOpen, setSignInPopupOpen] = useState(false);
+  const dismissSignInPopup = useCallback(() => {
+    try { localStorage.setItem('cyberrepo:signinPopupDismissedAt', String(Date.now())); } catch { /* private mode */ }
+    setSignInPopupOpen(false);
+  }, []);
+  useEffect(() => {
+    if (!isPhone || authUser || authLoading) { setSignInPopupOpen(false); return; }
+    let dismissedAt = 0;
+    try { dismissedAt = Number(localStorage.getItem('cyberrepo:signinPopupDismissedAt') ?? 0); } catch { /* ignore */ }
+    if (Date.now() - dismissedAt < 24 * 60 * 60 * 1000) return;
+    const t = window.setTimeout(() => setSignInPopupOpen(true), 1200);
+    return () => window.clearTimeout(t);
+  }, [isPhone, authUser, authLoading]);
+  useEffect(() => {
+    if (!signInPopupOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') dismissSignInPopup(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [signInPopupOpen, dismissSignInPopup]);
   useLibrarySync({
     user: authUser,
     bookmarks,
@@ -799,6 +821,40 @@ export default function App() {
         <div role="status" aria-live="polite" className="fixed bottom-6 right-6 z-[120] flex items-center gap-2.5 px-4 py-3 rounded-xl bg-zinc-950/95 border border-cyan-500/50 shadow-[0_0_25px_rgba(34,211,238,0.35)] backdrop-blur-xl animate-fade-up text-xs font-mono text-cyan-300">
           <Check className="w-4 h-4 text-cyan-400" />
           <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Phone Google sign-in popup (bottom sheet, dismissible) */}
+      {signInPopupOpen && !authUser && (
+        <div className="fixed inset-0 z-[130] md:hidden" role="dialog" aria-modal="true" aria-label="Sign in with Google">
+          <button aria-label="Dismiss sign-in popup" onClick={dismissSignInPopup} className="absolute inset-0 w-full h-full bg-black/60 backdrop-blur-[2px] cursor-default" />
+          <div className="signin-sheet absolute left-0 right-0 bottom-0 mx-3 mb-[calc(12px+env(safe-area-inset-bottom))] rounded-3xl border border-cyan-500/30 bg-[#0a0e17]/97 backdrop-blur-xl p-5 shadow-[0_0_40px_rgba(34,211,238,0.25)]">
+            <div className="flex items-start gap-3">
+              <CyberRepoCodeCore size={52} />
+              <div className="min-w-0 flex-1">
+                <h2 className="text-base font-bold text-white font-display">CyberRepo Hub</h2>
+                <p className="text-sm text-zinc-300 mt-1 leading-snug">
+                  {authConfigured
+                    ? 'Sign in with Google to sync bookmarks & collections across your devices.'
+                    : 'Bookmarks are saved on this device only for now — Google sign-in sync is not configured yet.'}
+                </p>
+              </div>
+              <button onClick={dismissSignInPopup} aria-label="Close" className="shrink-0 p-2 -m-1 rounded-lg text-zinc-400 hover:text-white min-w-[40px] min-h-[40px] flex items-center justify-center">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <button
+              onClick={() => void signInWithGoogle()}
+              disabled={!authConfigured}
+              className="mt-4 w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white text-sm font-bold text-zinc-900 min-h-[48px] shadow-[0_0_18px_rgba(255,255,255,0.25)] disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <span aria-hidden="true" className="font-black">G</span>
+              Sign in with Google
+            </button>
+            <button onClick={dismissSignInPopup} className="mt-2 w-full px-4 py-3 rounded-xl text-sm font-semibold text-zinc-300 border border-zinc-700 min-h-[48px]">
+              Later
+            </button>
+          </div>
         </div>
       )}
 
@@ -981,19 +1037,6 @@ export default function App() {
                     )}
                   </button>
                 ))}
-
-                {/* Direct REST API Modal Button */}
-                <button
-                  onClick={() => setIsApiModalOpen(true)}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-cyan-300 hover:text-cyan-100 hover:bg-cyan-500/20 border border-cyan-400/40 transition-colors shadow-[0_0_12px_rgba(34,211,238,0.2)] group"
-                  title="Developer REST API (JSON Endpoints)"
-                >
-                  <Server className="w-3.5 h-3.5 text-cyan-400 group-hover:animate-pulse" />
-                  <span className="hidden 2xl:inline">REST API</span>
-                  <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-cyan-400/25 text-cyan-200 border border-cyan-400/50">
-                    v1.0
-                  </span>
-                </button>
               </nav>
 
               <button
@@ -1076,7 +1119,7 @@ export default function App() {
         ].map(({ id, label, icon: Icon }) => (
           <button
             key={id}
-            onClick={() => setActiveView(id)}
+            onClick={() => { setActiveView(id); if (id === 'favorites' && !authUser) setSignInPopupOpen(true); }}
             className={`flex-shrink-0 flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all min-h-[44px] ${
               activeView === id
                 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(34,211,238,0.2)]'
