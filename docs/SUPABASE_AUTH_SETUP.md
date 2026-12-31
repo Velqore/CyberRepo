@@ -40,3 +40,36 @@ Then redeploy. (Local dev: same names in `.env.local`, see `.env.example`.)
 - Signed out / not configured: bookmarks & collections in localStorage.
 - First Google sign-in: local + cloud libraries merge (nothing lost),
   then every change syncs to Supabase and follows the user across devices.
+
+## Showing "CyberRepo Hub" on the Google account chooser (not <ref>.supabase.co)
+
+Code cannot rename Google's screen. The name/logo there come from Google
+consent-screen branding; the supabase.co domain text comes from the OAuth
+redirect host. Two routes:
+
+### Route A (free): Google Auth Platform branding
+1. Google Cloud Console → **Google Auth Platform → Branding** (older UI:
+   APIs & Services → OAuth consent screen).
+2. App name: **CyberRepo Hub**; add app logo (square PNG), support email.
+3. App domain: homepage `https://cyberrepo.dpdns.org`, privacy policy and
+   terms URLs on the same domain; Authorized domain: `cyberrepo.dpdns.org`.
+4. Audience: External → **Publish app** (Testing mode limits to test users
+   and shows warnings). Basic scopes (email/profile) usually need no full
+   verification, but branding/logo display may require Google verification
+   review — submit if prompted and wait for approval.
+5. Result: chooser reads "Choose an account to continue to CyberRepo Hub"
+   (domain line may still show until verification/custom domain).
+
+### Route B (paid): Supabase custom auth domain
+Supabase **Project Settings → Custom Domains** (paid add-on, Pro plan+):
+add e.g. `auth.cyberrepo.dpdns.org`, create the CNAME/TXT DNS records
+Supabase shows at your DNS provider, wait for SSL provisioning, activate.
+Then update Google OAuth redirect URI to
+`https://auth.cyberrepo.dpdns.org/auth/v1/callback` and VITE_SUPABASE_URL
+to the custom domain, redeploy. Chooser then shows your domain.
+
+### Account chooser frequency
+Site sends `login_hint` (last signed-in email) and no `prompt`, so
+returning users normally skip the chooser. Google still shows it when
+multiple Google accounts are signed into the browser, on first consent,
+or after sign-out — that part is Google-controlled.

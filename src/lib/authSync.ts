@@ -21,10 +21,12 @@ export function useAuth() {
     supabase.auth.getSession().then(({ data }) => {
       if (!alive) return;
       setUser(data.session?.user ?? null);
+      if (data.session?.user?.email) localStorage.setItem('cyberrepo:lastEmail', data.session.user.email);
       setAuthLoading(false);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
+      if (session?.user?.email) localStorage.setItem('cyberrepo:lastEmail', session.user.email);
       setAuthLoading(false);
     });
     return () => {
@@ -35,9 +37,18 @@ export function useAuth() {
 
   const signInWithGoogle = useCallback(async () => {
     if (!supabase) return;
+    // No prompt=select_account (that forces the chooser every time) and no
+    // prompt=none (errors when interaction is required). login_hint lets
+    // Google preselect the last account, so returning users usually skip
+    // straight through; Google may still show the chooser when several
+    // Google accounts are signed into the browser or on first consent.
+    const loginHint = localStorage.getItem('cyberrepo:lastEmail');
     await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}${window.location.pathname}` },
+      options: {
+        redirectTo: `${window.location.origin}${window.location.pathname}`,
+        ...(loginHint ? { queryParams: { login_hint: loginHint } } : {}),
+      },
     });
   }, []);
 

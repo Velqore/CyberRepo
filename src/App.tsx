@@ -914,8 +914,8 @@ export default function App() {
 
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#06080d]/80 backdrop-blur-2xl transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+        <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-2 h-16 min-w-0">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -939,8 +939,8 @@ export default function App() {
             </div>
 
             {/* Navigation Tabs */}
-            <div className="flex items-center gap-3">
-              <nav className="hidden md:flex items-center gap-1.5 p-1 rounded-xl bg-zinc-950/80 border border-zinc-800/90 backdrop-blur-md shadow-inner">
+            <div className="flex items-center gap-2 min-w-0">
+              <nav className="hidden lg:flex items-center gap-1.5 p-1 rounded-xl bg-zinc-950/80 border border-zinc-800/90 backdrop-blur-md shadow-inner">
                 {[
                   { id: 'browse' as ActiveView, label: 'Ecosystems', icon: Compass, count: totalRepos },
                   { id: 'trending' as ActiveView, label: 'Trending', icon: TrendingUp },
@@ -964,7 +964,7 @@ export default function App() {
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5 text-cyan-400" />
-                    <span>{label}</span>
+                    <span className="hidden 2xl:inline">{label}</span>
                     {count !== undefined && (
                       <span
                         className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
@@ -975,7 +975,7 @@ export default function App() {
                       </span>
                     )}
                     {badge && (
-                      <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-gradient-to-r from-purple-500/30 to-pink-500/30 text-purple-300 border border-purple-500/40 animate-pulse">
+                      <span className="hidden 2xl:inline text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-gradient-to-r from-purple-500/30 to-pink-500/30 text-purple-300 border border-purple-500/40 animate-pulse">
                         {badge}
                       </span>
                     )}
@@ -989,7 +989,7 @@ export default function App() {
                   title="Developer REST API (JSON Endpoints)"
                 >
                   <Server className="w-3.5 h-3.5 text-cyan-400 group-hover:animate-pulse" />
-                  <span>REST API</span>
+                  <span className="hidden 2xl:inline">REST API</span>
                   <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-cyan-400/25 text-cyan-200 border border-cyan-400/50">
                     v1.0
                   </span>
@@ -999,7 +999,7 @@ export default function App() {
               <button
                 onClick={() => setPaletteOpen(true)}
                 aria-label="Open command palette (Ctrl K)"
-                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-850 text-xs font-mono text-zinc-300 transition-all border border-zinc-800 hover:border-cyan-500/40"
+                className="hidden 2xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-850 text-xs font-mono text-zinc-300 transition-all border border-zinc-800 hover:border-cyan-500/40"
               >
                 <Search className="w-3.5 h-3.5 text-cyan-400" />
                 <kbd className="whitespace-nowrap">Ctrl K</kbd>
@@ -1007,10 +1007,10 @@ export default function App() {
 
               <a
                 href="https://github.com/Velqore/CyberRepo"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-850 text-xs font-medium whitespace-nowrap text-amber-300 transition-colors border border-amber-500/30 hover:border-amber-400/60 shadow-sm"
+                className="hidden md:flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-850 text-xs font-medium whitespace-nowrap text-amber-300 transition-colors border border-amber-500/30 hover:border-amber-400/60 shadow-sm"
               >
                 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                <span className="hidden xl:inline">Star on GitHub</span>
+                <span className="hidden 2xl:inline">Star on GitHub</span>
               </a>
 
               {authConfigured ? (
@@ -1018,7 +1018,7 @@ export default function App() {
                   <button
                     onClick={() => void signOut()}
                     title={`Signed in as ${authUser.email ?? 'Google user'} — tap to sign out`}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-xs font-medium text-emerald-300 border border-emerald-500/40 min-h-[40px]"
+                    className="flex shrink-0 whitespace-nowrap items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-xs font-medium text-emerald-300 border border-emerald-500/40 min-h-[44px]"
                   >
                     <span className="w-2 h-2 rounded-full bg-emerald-400" />
                     <span className="hidden sm:inline max-w-[140px] truncate">{authUser.email ?? 'Signed in'}</span>
@@ -1027,7 +1027,7 @@ export default function App() {
                 ) : (
                   <button
                     onClick={() => void signInWithGoogle()}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white text-xs font-bold text-zinc-900 border border-zinc-300 min-h-[40px]"
+                    className="flex shrink-0 whitespace-nowrap items-center gap-2 px-3.5 py-2 rounded-xl bg-white text-xs sm:text-sm font-bold text-zinc-900 border border-zinc-300 min-h-[44px] shadow-[0_0_18px_rgba(255,255,255,0.25)]"
                   >
                     <span aria-hidden="true" className="font-black">G</span>
                     <span className="hidden sm:inline">Sign in with Google</span>
@@ -1035,17 +1035,20 @@ export default function App() {
                   </button>
                 )
               ) : (
-                <span
-                  title="Google sign-in not configured yet — bookmarks are saved on this device only"
-                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 text-[11px] font-mono text-zinc-400 border border-zinc-800 min-h-[40px]"
+                <button
+                  disabled
+                  title="Google sign-in not configured yet (Supabase keys missing at build time) — bookmarks are saved on this device only"
+                  className="flex shrink-0 whitespace-nowrap items-center gap-2 px-3.5 py-2 rounded-xl bg-white/70 text-xs sm:text-sm font-bold text-zinc-700 border border-zinc-400 min-h-[44px] opacity-70 cursor-not-allowed"
                 >
-                  Local bookmarks
-                </span>
+                  <span aria-hidden="true" className="font-black">G</span>
+                  <span className="hidden sm:inline">Sign in with Google</span>
+                  <span className="sm:hidden">Sign in</span>
+                </button>
               )}
 
               <button
                 onClick={() => setActiveView('creator')}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-850 text-xs font-medium text-zinc-200 transition-all border border-zinc-800 hover:border-cyan-500/40 shadow-sm"
+                className="hidden sm:flex shrink-0 items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-850 text-xs font-medium text-zinc-200 transition-all border border-zinc-800 hover:border-cyan-500/40 shadow-sm"
               >
                 <div className="w-5 h-5 rounded-full overflow-hidden border border-cyan-400/60">
                   <img
@@ -1054,7 +1057,7 @@ export default function App() {
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <span className="font-mono text-cyan-300 font-bold hidden xl:inline">Velqore</span>
+                <span className="font-mono text-cyan-300 font-bold hidden 2xl:inline">Velqore</span>
               </button>
             </div>
           </div>
@@ -1091,6 +1094,17 @@ export default function App() {
           <Server className="w-3.5 h-3.5" />
           <span>API</span>
         </button>
+        {!authUser && (
+          <button
+            onClick={() => void signInWithGoogle()}
+            disabled={!authConfigured}
+            title={authConfigured ? 'Sign in with Google' : 'Google sign-in not configured yet'}
+            className="flex-shrink-0 flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg text-xs font-bold bg-white text-zinc-900 min-h-[44px] disabled:opacity-60"
+          >
+            <span aria-hidden="true" className="font-black">G</span>
+            <span>Sign in</span>
+          </button>
+        )}
       </nav>
 
       {activeView === 'creator' ? (
@@ -1127,8 +1141,13 @@ export default function App() {
                   ? 'Sign in with Google to sync bookmarks & collections across devices. Until then they live on this device.'
                   : 'Bookmarks & collections are saved on this device. Google sign-in sync activates once Supabase keys are set (see docs/SUPABASE_AUTH_SETUP.md).'}
             </p>
-            {authConfigured && !authUser && (
-              <button onClick={() => void signInWithGoogle()} className="px-4 py-2.5 rounded-xl bg-white text-zinc-900 text-sm font-bold min-h-[44px]">
+            {!authUser && (
+              <button
+                onClick={() => void signInWithGoogle()}
+                disabled={!authConfigured}
+                title={authConfigured ? undefined : 'Google sign-in not configured yet — Supabase keys missing at build time'}
+                className="shrink-0 px-4 py-2.5 rounded-xl bg-white text-zinc-900 text-sm font-bold min-h-[44px] disabled:opacity-60 disabled:cursor-not-allowed"
+              >
                 Sign in with Google
               </button>
             )}
