@@ -275,8 +275,8 @@ export function CreatorDashboard({ onToast }: CreatorDashboardProps) {
           <CyberRepoCodeCore size={36} />
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-black text-white font-display tracking-tight flex items-center gap-2">
-                CREATOR DOSSIER <span className="text-cyan-400">:: VELQORE</span>
+              <h2 className="creator-title text-lg font-black text-white font-display tracking-tight flex items-center gap-2">
+                <span>CREATOR DOSSIER</span> <span className="creator-title-sub text-cyan-400">:: VELQORE</span>
               </h2>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />

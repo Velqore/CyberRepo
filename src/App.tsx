@@ -56,7 +56,7 @@ const CommandPalette = lazy(() =>
 /** Ecosystems = named communities (excludes the "All" selector). One truth. */
 const ECOSYSTEM_COUNT = TECH_COMMUNITIES.filter((c) => c.id !== 'all').length;
 
-/** Phone layout (<=640px): page-wise, calm browsing — 6 repos/page. */
+/** Phone layout (<=640px): page-wise, calm browsing — 10 repos/page. */
 function useIsPhone(): boolean {
   // Start false so first render matches the prerendered HTML (hydration),
   // then adopt the real phone state on mount.
@@ -224,6 +224,7 @@ interface ModalRepo {
   description: string | null;
   url: string;
   stars: number;
+  forks?: number | null;
   language: string | null;
   topics: string[];
   categoryName: string;
@@ -279,7 +280,7 @@ export default function App() {
   const [page, setPage] = useState(1);
   const [githubPage, setGithubPage] = useState(1);
   const isPhone = useIsPhone();
-  const PAGE_SIZE = isPhone ? 6 : 12;
+  const PAGE_SIZE = isPhone ? 10 : 12;
 
   // GitHub live search state
   const [githubResults, setGithubResults] = useState<GitHubSearchResult[]>([]);
@@ -694,7 +695,36 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const { user: authUser, signInWithGoogle, signOut } = useAuth();
+  const { user: authUser, authLoading, signInWithGoogle, signOut } = useAuth();
+
+  // Phone sign-in popup (bottom sheet): signed-out phone users get one
+  // dismissible prompt; "Later" is remembered for a day. Header button stays.
+  const [signInPopupOpen, setSignInPopupOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const dismissSignInPopup = useCallback(() => {
+    try { localStorage.setItem('cyberrepo:signinPopupDismissedAt', String(Date.now())); } catch { /* private mode */ }
+    setSignInPopupOpen(false);
+  }, []);
+  useEffect(() => {
+    if (!isPhone || authUser || authLoading) { setSignInPopupOpen(false); return; }
+    let dismissedAt = 0;
+    try { dismissedAt = Number(localStorage.getItem('cyberrepo:signinPopupDismissedAt') ?? 0); } catch { /* ignore */ }
+    if (Date.now() - dismissedAt < 24 * 60 * 60 * 1000) return;
+    const t = window.setTimeout(() => setSignInPopupOpen(true), 1200);
+    return () => window.clearTimeout(t);
+  }, [isPhone, authUser, authLoading]);
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDrawerOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawerOpen]);
+  useEffect(() => {
+    if (!signInPopupOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') dismissSignInPopup(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [signInPopupOpen, dismissSignInPopup]);
   useLibrarySync({
     user: authUser,
     bookmarks,
@@ -799,6 +829,40 @@ export default function App() {
         <div role="status" aria-live="polite" className="fixed bottom-6 right-6 z-[120] flex items-center gap-2.5 px-4 py-3 rounded-xl bg-zinc-950/95 border border-cyan-500/50 shadow-[0_0_25px_rgba(34,211,238,0.35)] backdrop-blur-xl animate-fade-up text-xs font-mono text-cyan-300">
           <Check className="w-4 h-4 text-cyan-400" />
           <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Phone Google sign-in popup (bottom sheet, dismissible) */}
+      {signInPopupOpen && !authUser && (
+        <div className="fixed inset-0 z-[130] md:hidden" role="dialog" aria-modal="true" aria-label="Sign in with Google">
+          <button aria-label="Dismiss sign-in popup" onClick={dismissSignInPopup} className="absolute inset-0 w-full h-full bg-black/60 backdrop-blur-[2px] cursor-default" />
+          <div className="signin-sheet absolute left-0 right-0 bottom-0 mx-3 mb-[calc(12px+env(safe-area-inset-bottom))] rounded-3xl border border-cyan-500/30 bg-[#0a0e17]/97 backdrop-blur-xl p-5 shadow-[0_0_40px_rgba(34,211,238,0.25)]">
+            <div className="flex items-start gap-3">
+              <CyberRepoCodeCore size={52} />
+              <div className="min-w-0 flex-1">
+                <h2 className="text-base font-bold text-white font-display">CyberRepo Hub</h2>
+                <p className="text-sm text-zinc-300 mt-1 leading-snug">
+                  {authConfigured
+                    ? 'Sign in with Google to sync bookmarks & collections across your devices.'
+                    : 'Bookmarks are saved on this device only for now — Google sign-in sync is not configured yet.'}
+                </p>
+              </div>
+              <button onClick={dismissSignInPopup} aria-label="Close" className="shrink-0 p-2 -m-1 rounded-lg text-zinc-400 hover:text-white min-w-[40px] min-h-[40px] flex items-center justify-center">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <button
+              onClick={() => void signInWithGoogle()}
+              disabled={!authConfigured}
+              className="mt-4 w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white text-sm font-bold text-zinc-900 min-h-[48px] shadow-[0_0_18px_rgba(255,255,255,0.25)] disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <span aria-hidden="true" className="font-black">G</span>
+              Sign in with Google
+            </button>
+            <button onClick={dismissSignInPopup} className="mt-2 w-full px-4 py-3 rounded-xl text-sm font-semibold text-zinc-300 border border-zinc-700 min-h-[48px]">
+              Later
+            </button>
+          </div>
         </div>
       )}
 
@@ -918,11 +982,12 @@ export default function App() {
           <div className="flex items-center justify-between gap-2 h-16 min-w-0">
             <div className="flex items-center gap-3">
               <button
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="lg:hidden p-2 -ml-2 text-zinc-400 hover:text-cyan-400 transition-colors"
-                aria-label="Toggle Category Navigation"
+                onClick={() => setDrawerOpen(true)}
+                className="lg:hidden p-2 -ml-2 text-zinc-300 hover:text-cyan-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                aria-label="Open navigation menu"
+                aria-expanded={drawerOpen}
               >
-                {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                <Menu className="w-6 h-6" />
               </button>
 
               {/* Animated CyberRepo Logo */}
@@ -981,19 +1046,6 @@ export default function App() {
                     )}
                   </button>
                 ))}
-
-                {/* Direct REST API Modal Button */}
-                <button
-                  onClick={() => setIsApiModalOpen(true)}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-cyan-300 hover:text-cyan-100 hover:bg-cyan-500/20 border border-cyan-400/40 transition-colors shadow-[0_0_12px_rgba(34,211,238,0.2)] group"
-                  title="Developer REST API (JSON Endpoints)"
-                >
-                  <Server className="w-3.5 h-3.5 text-cyan-400 group-hover:animate-pulse" />
-                  <span className="hidden 2xl:inline">REST API</span>
-                  <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-cyan-400/25 text-cyan-200 border border-cyan-400/50">
-                    v1.0
-                  </span>
-                </button>
               </nav>
 
               <button
@@ -1037,7 +1089,7 @@ export default function App() {
               ) : (
                 <button
                   disabled
-                  title="Google sign-in not configured yet (Supabase keys missing at build time) — bookmarks are saved on this device only"
+                  title="Sign-in is coming soon — bookmarks are saved on this device for now"
                   className="flex shrink-0 whitespace-nowrap items-center gap-2 px-3.5 py-2 rounded-xl bg-white/70 text-xs sm:text-sm font-bold text-zinc-700 border border-zinc-400 min-h-[44px] opacity-70 cursor-not-allowed"
                 >
                   <span aria-hidden="true" className="font-black">G</span>
@@ -1064,48 +1116,81 @@ export default function App() {
         </div>
       </header>
 
-      {/* Mobile nav tabs */}
-      <nav aria-label="Primary" className="mobile-bottom-nav md:hidden relative z-30 flex items-center gap-1 p-2 border-b border-zinc-850 bg-[#06080d]/90 backdrop-blur-xl overflow-x-auto">
-        {[
-          { id: 'browse' as ActiveView, label: 'Ecosystems', icon: Compass },
-          { id: 'trending' as ActiveView, label: 'Trending', icon: TrendingUp },
-          { id: 'paths' as ActiveView, label: 'Paths', icon: GraduationCapIcon },
-          { id: 'favorites' as ActiveView, label: 'Bookmarks', icon: Bookmark },
-          { id: 'creator' as ActiveView, label: 'Creator', icon: UserCheck },
-          { id: 'stats' as ActiveView, label: 'Analytics', icon: BarChart3 },
-        ].map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            onClick={() => setActiveView(id)}
-            className={`flex-shrink-0 flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all min-h-[44px] ${
-              activeView === id
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(34,211,238,0.2)]'
-                : 'text-zinc-400 hover:text-zinc-200'
-            }`}
-          >
-            <Icon className="w-3.5 h-3.5" />
-            <span>{label}</span>
-          </button>
-        ))}
-        <button
-          onClick={() => setIsApiModalOpen(true)}
-          className="flex-shrink-0 flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg text-xs font-semibold text-cyan-400 hover:bg-zinc-900 border border-cyan-500/30 min-h-[44px]"
-        >
-          <Server className="w-3.5 h-3.5" />
-          <span>API</span>
-        </button>
-        {!authUser && (
-          <button
-            onClick={() => void signInWithGoogle()}
-            disabled={!authConfigured}
-            title={authConfigured ? 'Sign in with Google' : 'Google sign-in not configured yet'}
-            className="flex-shrink-0 flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg text-xs font-bold bg-white text-zinc-900 min-h-[44px] disabled:opacity-60"
-          >
-            <span aria-hidden="true" className="font-black">G</span>
-            <span>Sign in</span>
-          </button>
-        )}
-      </nav>
+      {/* Phone/tablet navigation drawer (hamburger) — no bottom panel */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-[125] lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <button aria-label="Close navigation menu" onClick={() => setDrawerOpen(false)} className="absolute inset-0 w-full h-full bg-black/60 backdrop-blur-[2px] cursor-default" />
+          <nav aria-label="Primary" className="drawer-panel absolute left-0 top-0 bottom-0 w-[82vw] max-w-[320px] bg-[#0a0e17]/98 backdrop-blur-xl border-r border-cyan-500/25 p-4 pt-[calc(16px+env(safe-area-inset-top))] pb-[calc(16px+env(safe-area-inset-bottom))] flex flex-col gap-1 overflow-y-auto shadow-[0_0_40px_rgba(34,211,238,0.2)]">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2.5">
+                <CyberRepoCodeCore size={40} />
+                <span className="font-bold text-white font-display">CyberRepo Hub</span>
+              </div>
+              <button onClick={() => setDrawerOpen(false)} aria-label="Close menu" className="p-2 rounded-lg text-zinc-400 hover:text-white min-w-[44px] min-h-[44px] flex items-center justify-center">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {[
+              { id: 'browse' as ActiveView, label: 'Ecosystems', icon: Compass },
+              { id: 'trending' as ActiveView, label: 'Trending', icon: TrendingUp },
+              { id: 'paths' as ActiveView, label: 'Paths', icon: GraduationCapIcon },
+              { id: 'favorites' as ActiveView, label: 'Bookmarks', icon: Bookmark },
+              { id: 'creator' as ActiveView, label: 'Creator', icon: UserCheck },
+              { id: 'stats' as ActiveView, label: 'Analytics', icon: BarChart3 },
+            ].map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                onClick={() => { setActiveView(id); setDrawerOpen(false); if (id === 'favorites' && !authUser) setSignInPopupOpen(true); }}
+                className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold min-h-[48px] transition-colors ${
+                  activeView === id
+                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                    : 'text-zinc-300 hover:bg-zinc-900 border border-transparent'
+                }`}
+              >
+                <Icon className="w-[18px] h-[18px] text-cyan-400" />
+                <span>{label}</span>
+                {id === 'favorites' && bookmarks.size > 0 && (
+                  <span className="ml-auto text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">{bookmarks.size}</span>
+                )}
+              </button>
+            ))}
+            <button
+              onClick={() => { setDrawerOpen(false); setIsApiModalOpen(true); }}
+              className="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-cyan-300 hover:bg-cyan-500/10 border border-cyan-500/30 min-h-[48px] transition-colors"
+            >
+              <Server className="w-[18px] h-[18px] text-cyan-400" />
+              <span>Developer REST API</span>
+            </button>
+            <button
+              onClick={() => { setActiveView('browse'); setDrawerOpen(false); setSidebarOpen(true); }}
+              className="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-zinc-300 hover:bg-zinc-900 border border-transparent min-h-[48px] transition-colors"
+            >
+              <LayoutGrid className="w-[18px] h-[18px] text-cyan-400" />
+              <span>Categories</span>
+            </button>
+            <div className="mt-auto pt-4 border-t border-zinc-800">
+              {authUser ? (
+                <>
+                  <p className="text-xs text-zinc-400 mb-2 truncate">Signed in as <span className="text-cyan-300">{authUser.email}</span></p>
+                  <button onClick={() => { setDrawerOpen(false); void signOut(); }} className="w-full px-4 py-3 rounded-xl bg-zinc-900 text-zinc-200 text-sm font-semibold border border-zinc-700 min-h-[48px]">
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={() => void signInWithGoogle()}
+                  disabled={!authConfigured}
+                  title={authConfigured ? 'Sign in with Google' : 'Google sign-in not configured yet — bookmarks saved on this device only'}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white text-sm font-bold text-zinc-900 min-h-[48px] shadow-[0_0_18px_rgba(255,255,255,0.25)] disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  <span aria-hidden="true" className="font-black">G</span>
+                  Sign in with Google
+                </button>
+              )}
+            </div>
+          </nav>
+        </div>
+      )}
 
       {activeView === 'creator' ? (
         <Suspense fallback={<ViewSkeleton />}>
@@ -1139,13 +1224,13 @@ export default function App() {
                 ? <>Signed in as <strong className="text-cyan-300">{authUser.email}</strong> — bookmarks &amp; collections sync across your devices.</>
                 : authConfigured
                   ? 'Sign in with Google to sync bookmarks & collections across devices. Until then they live on this device.'
-                  : 'Bookmarks & collections are saved on this device. Google sign-in sync activates once Supabase keys are set (see docs/SUPABASE_AUTH_SETUP.md).'}
+                  : 'Bookmarks & collections are saved on this device. Sign in with Google to sync them across your devices.'}
             </p>
             {!authUser && (
               <button
                 onClick={() => void signInWithGoogle()}
                 disabled={!authConfigured}
-                title={authConfigured ? undefined : 'Google sign-in not configured yet — Supabase keys missing at build time'}
+                title={authConfigured ? undefined : 'Sign-in is coming soon — bookmarks stay on this device for now'}
                 className="shrink-0 px-4 py-2.5 rounded-xl bg-white text-zinc-900 text-sm font-bold min-h-[44px] disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 Sign in with Google
@@ -1303,7 +1388,7 @@ export default function App() {
                   <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-zinc-950 border border-zinc-800/90 w-full sm:w-fit">
                     <button
                       onClick={() => setSearchMode('curated')}
-                      className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      className={`flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg text-xs font-semibold transition-all ${
                         searchMode === 'curated'
                           ? 'bg-gradient-to-r from-cyan-500/20 to-blue-500/20 text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(34,211,238,0.2)]'
                           : 'text-zinc-400 hover:text-zinc-200'
@@ -1314,7 +1399,7 @@ export default function App() {
                     </button>
                     <button
                       onClick={() => setSearchMode('github')}
-                      className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      className={`flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg text-xs font-semibold transition-all ${
                         searchMode === 'github'
                           ? 'bg-gradient-to-r from-cyan-500/20 to-blue-500/20 text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(34,211,238,0.2)]'
                           : 'text-zinc-400 hover:text-zinc-200'
@@ -1798,6 +1883,7 @@ export default function App() {
                             description={repo.description}
                             url={repo.html_url}
                             stars={repo.stargazers_count}
+                            forks={repo.forks_count}
                             language={repo.language}
                             topics={repo.topics ?? []}
                             categoryName="Live GitHub"
@@ -2148,7 +2234,7 @@ function HeroSection({
             </h1>
 
             <p className="hero-copy text-zinc-300 text-base leading-relaxed max-w-2xl font-sans mb-5">
-              Explore curated top-tier repositories and live GitHub radar searches across <strong>AI & Agents</strong>, <strong>Cybersecurity & Red Team</strong>, <strong>Digital Forensics</strong>, <strong>Full Stack Web</strong>, <strong>DevOps & Cloud</strong>, and <strong>Systems Engineering</strong>.
+              Curated repositories + live GitHub radar across <strong>AI</strong>, <strong>Security</strong>, <strong>Forensics</strong>, <strong>Web</strong>, <strong>DevOps</strong> &amp; <strong>Systems</strong><span className="hidden sm:inline"> — explore top-tier repos and live searches in every ecosystem</span>.
             </p>
 
             <div className="hero-pills flex flex-wrap items-center gap-4 text-xs font-mono text-zinc-300 mb-6">
@@ -2177,7 +2263,7 @@ function HeroSection({
               </button>
               <button
                 onClick={onOpenPalette}
-                className="flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-zinc-900 border border-zinc-700 text-zinc-200 font-mono font-bold text-sm hover:border-cyan-400 transition-colors min-h-[52px]"
+                className="hidden sm:flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-zinc-900 border border-zinc-700 text-zinc-200 font-mono font-bold text-sm hover:border-cyan-400 transition-colors min-h-[52px]"
               >
                 Command palette <kbd className="text-[10px] border border-zinc-600 rounded px-1.5 py-0.5">Ctrl K</kbd>
               </button>
@@ -2249,6 +2335,7 @@ const RepoCard3D = React.memo(function RepoCard3D({
   description,
   url,
   stars,
+  forks,
   language,
   topics,
   categoryName,
@@ -2318,16 +2405,16 @@ const RepoCard3D = React.memo(function RepoCard3D({
             <div className="flex items-center gap-1.5 flex-wrap">
               <Icon3D icon={IconComponent} color="cyan" size="sm" />
               <span
-                className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold tracking-wider uppercase border ${colorSpec.badge}`}
+                className={`card-cat card-badge inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold tracking-wider uppercase border ${colorSpec.badge}`}
               >
                 {categoryName}
               </span>
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 card-badge card-badge-extra rounded-md text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 {categoryName === 'Live GitHub' ? 'LIVE' : 'CURATED'}
               </span>
               {(topics?.includes('gem') || (stars <= 3500 && stars > 0)) && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 shadow-[0_0_8px_rgba(245,158,11,0.2)]">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 card-badge card-badge-extra rounded-md text-[9px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 shadow-[0_0_8px_rgba(245,158,11,0.2)]">
                   💎 GEM
                 </span>
               )}
@@ -2336,7 +2423,7 @@ const RepoCard3D = React.memo(function RepoCard3D({
             <div className="flex items-center gap-1.5">
               <button
                 onClick={handleCopyClone}
-                aria-label={`Copy git clone command for ${name}`}
+                aria-label={`Copy git clone command for ${name}`} data-phone-hide="true"
                 className="p-2 rounded-lg bg-zinc-900 text-zinc-400 hover:text-cyan-300 hover:bg-zinc-800 border border-zinc-800 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
                 title="Copy git clone command"
               >
@@ -2347,7 +2434,7 @@ const RepoCard3D = React.memo(function RepoCard3D({
                   onClick={(e) => { e.stopPropagation(); onToggleCompare(); }}
                   aria-pressed={!!inCompare}
                   aria-label={inCompare ? `Remove ${name} from compare` : `Add ${name} to compare`}
-                  title="Compare" data-phone-hide="true"
+                  title="Add to compare"
                   className={`p-2 rounded-lg border transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center ${
                     inCompare
                       ? 'bg-purple-500/20 text-purple-300 border-purple-400'
@@ -2391,9 +2478,14 @@ const RepoCard3D = React.memo(function RepoCard3D({
                 )}
               </button>
 
-              <div className="flex items-center gap-1 text-xs font-mono text-amber-400 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20">
+              <div className="flex items-center gap-1 text-xs font-mono text-amber-400 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20" title={`${stars.toLocaleString()} stars`}>
                 <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                 <span>{formatStars(stars)}</span>
+                {forks != null && (
+                  <span className="flex items-center gap-1 text-cyan-300" title={`${forks.toLocaleString()} forks`}>
+                    <GitFork className="w-3 h-3" />{formatStars(forks)}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -2407,7 +2499,7 @@ const RepoCard3D = React.memo(function RepoCard3D({
           </div>
 
           {/* Description */}
-          <p className="text-xs text-zinc-400 leading-relaxed line-clamp-2 mb-4 font-sans">
+          <p className="card-desc text-xs text-zinc-300 leading-relaxed line-clamp-2 mb-4 font-sans">
             {description ?? 'No description provided by author.'}
           </p>
         </div>
@@ -2417,7 +2509,7 @@ const RepoCard3D = React.memo(function RepoCard3D({
           {language && (
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: getLanguageColor(language) }} />
-              <span className="text-[11px] text-zinc-300">{language}</span>
+              <span className="text-xs text-zinc-300">{language}</span>
             </div>
           )}
           {topics && topics.length > 0 && (
@@ -2440,7 +2532,7 @@ const RepoCard3D = React.memo(function RepoCard3D({
               onOpenModal();
             }}
             aria-label={`Explore ${name} details`}
-            className="flex items-center gap-1 ml-auto text-cyan-400 font-mono text-[11px] font-bold hover:text-cyan-200 transition-colors py-1"
+            className="flex items-center gap-1 ml-auto text-cyan-400 font-mono text-xs font-bold hover:text-cyan-200 transition-colors min-h-[44px] px-2 -mr-2"
           >
             <span>EXPLORE</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -2615,8 +2707,8 @@ function RepoModal({
       <div className="absolute inset-0 bg-black/80 backdrop-blur-md" onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-label={`Repository details for ${repo.name}`} className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#090e1a] border border-cyan-500/30 shadow-[0_0_50px_rgba(34,211,238,0.2)] animate-modal-in">
         {/* Modal Header */}
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 p-6 bg-[#090e1a]/95 backdrop-blur-md border-b border-zinc-800">
-          <div className="flex items-start gap-3.5 min-w-0">
+        <div className="detail-header sticky top-0 z-10 flex items-start justify-between gap-4 p-6 bg-[#090e1a]/95 backdrop-blur-md border-b border-zinc-800">
+          <div className="detail-head-main flex items-start gap-3.5 min-w-0">
             {repo.ownerAvatar ? (
               <img
                 src={repo.ownerAvatar}
@@ -2660,7 +2752,7 @@ function RepoModal({
                 )}
               </div>
               <h2 className="detail-title text-xl font-bold text-white font-display leading-tight truncate">
-                {repo.name}
+                {repo.name.replace('/', '/\u200b')}
               </h2>
             </div>
           </div>

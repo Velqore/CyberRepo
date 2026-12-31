@@ -1,7 +1,7 @@
 /* CyberRepo Hub service worker — offline shell + bookmarks stay in localStorage.
    Strategy: network-first for navigations (fresh HTML), cache-first for
    hashed static assets, stale-while-revalidate for API JSON. */
-const CACHE = 'cyberrepo-v1';
+const CACHE = 'cyberrepo-v2';
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.add('/')).then(() => self.skipWaiting()));
 });
