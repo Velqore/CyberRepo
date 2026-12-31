@@ -699,6 +699,7 @@ export default function App() {
   // Phone sign-in popup (bottom sheet): signed-out phone users get one
   // dismissible prompt; "Later" is remembered for a day. Header button stays.
   const [signInPopupOpen, setSignInPopupOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const dismissSignInPopup = useCallback(() => {
     try { localStorage.setItem('cyberrepo:signinPopupDismissedAt', String(Date.now())); } catch { /* private mode */ }
     setSignInPopupOpen(false);
@@ -711,6 +712,12 @@ export default function App() {
     const t = window.setTimeout(() => setSignInPopupOpen(true), 1200);
     return () => window.clearTimeout(t);
   }, [isPhone, authUser, authLoading]);
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDrawerOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawerOpen]);
   useEffect(() => {
     if (!signInPopupOpen) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') dismissSignInPopup(); };
@@ -974,11 +981,12 @@ export default function App() {
           <div className="flex items-center justify-between gap-2 h-16 min-w-0">
             <div className="flex items-center gap-3">
               <button
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="lg:hidden p-2 -ml-2 text-zinc-400 hover:text-cyan-400 transition-colors"
-                aria-label="Toggle Category Navigation"
+                onClick={() => setDrawerOpen(true)}
+                className="lg:hidden p-2 -ml-2 text-zinc-300 hover:text-cyan-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                aria-label="Open navigation menu"
+                aria-expanded={drawerOpen}
               >
-                {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                <Menu className="w-6 h-6" />
               </button>
 
               {/* Animated CyberRepo Logo */}
@@ -1107,48 +1115,81 @@ export default function App() {
         </div>
       </header>
 
-      {/* Mobile nav tabs */}
-      <nav aria-label="Primary" className="mobile-bottom-nav md:hidden relative z-30 flex items-center gap-1 p-2 border-b border-zinc-850 bg-[#06080d]/90 backdrop-blur-xl overflow-x-auto">
-        {[
-          { id: 'browse' as ActiveView, label: 'Ecosystems', icon: Compass },
-          { id: 'trending' as ActiveView, label: 'Trending', icon: TrendingUp },
-          { id: 'paths' as ActiveView, label: 'Paths', icon: GraduationCapIcon },
-          { id: 'favorites' as ActiveView, label: 'Bookmarks', icon: Bookmark },
-          { id: 'creator' as ActiveView, label: 'Creator', icon: UserCheck },
-          { id: 'stats' as ActiveView, label: 'Analytics', icon: BarChart3 },
-        ].map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            onClick={() => { setActiveView(id); if (id === 'favorites' && !authUser) setSignInPopupOpen(true); }}
-            className={`flex-shrink-0 flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all min-h-[44px] ${
-              activeView === id
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(34,211,238,0.2)]'
-                : 'text-zinc-400 hover:text-zinc-200'
-            }`}
-          >
-            <Icon className="w-3.5 h-3.5" />
-            <span>{label}</span>
-          </button>
-        ))}
-        <button
-          onClick={() => setIsApiModalOpen(true)}
-          className="flex-shrink-0 flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg text-xs font-semibold text-cyan-400 hover:bg-zinc-900 border border-cyan-500/30 min-h-[44px]"
-        >
-          <Server className="w-3.5 h-3.5" />
-          <span>API</span>
-        </button>
-        {!authUser && (
-          <button
-            onClick={() => void signInWithGoogle()}
-            disabled={!authConfigured}
-            title={authConfigured ? 'Sign in with Google' : 'Google sign-in not configured yet'}
-            className="flex-shrink-0 flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg text-xs font-bold bg-white text-zinc-900 min-h-[44px] disabled:opacity-60"
-          >
-            <span aria-hidden="true" className="font-black">G</span>
-            <span>Sign in</span>
-          </button>
-        )}
-      </nav>
+      {/* Phone/tablet navigation drawer (hamburger) — no bottom panel */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-[125] lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <button aria-label="Close navigation menu" onClick={() => setDrawerOpen(false)} className="absolute inset-0 w-full h-full bg-black/60 backdrop-blur-[2px] cursor-default" />
+          <nav aria-label="Primary" className="drawer-panel absolute left-0 top-0 bottom-0 w-[82vw] max-w-[320px] bg-[#0a0e17]/98 backdrop-blur-xl border-r border-cyan-500/25 p-4 pt-[calc(16px+env(safe-area-inset-top))] pb-[calc(16px+env(safe-area-inset-bottom))] flex flex-col gap-1 overflow-y-auto shadow-[0_0_40px_rgba(34,211,238,0.2)]">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2.5">
+                <CyberRepoCodeCore size={40} />
+                <span className="font-bold text-white font-display">CyberRepo Hub</span>
+              </div>
+              <button onClick={() => setDrawerOpen(false)} aria-label="Close menu" className="p-2 rounded-lg text-zinc-400 hover:text-white min-w-[44px] min-h-[44px] flex items-center justify-center">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {[
+              { id: 'browse' as ActiveView, label: 'Ecosystems', icon: Compass },
+              { id: 'trending' as ActiveView, label: 'Trending', icon: TrendingUp },
+              { id: 'paths' as ActiveView, label: 'Paths', icon: GraduationCapIcon },
+              { id: 'favorites' as ActiveView, label: 'Bookmarks', icon: Bookmark },
+              { id: 'creator' as ActiveView, label: 'Creator', icon: UserCheck },
+              { id: 'stats' as ActiveView, label: 'Analytics', icon: BarChart3 },
+            ].map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                onClick={() => { setActiveView(id); setDrawerOpen(false); if (id === 'favorites' && !authUser) setSignInPopupOpen(true); }}
+                className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold min-h-[48px] transition-colors ${
+                  activeView === id
+                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                    : 'text-zinc-300 hover:bg-zinc-900 border border-transparent'
+                }`}
+              >
+                <Icon className="w-[18px] h-[18px] text-cyan-400" />
+                <span>{label}</span>
+                {id === 'favorites' && bookmarks.size > 0 && (
+                  <span className="ml-auto text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">{bookmarks.size}</span>
+                )}
+              </button>
+            ))}
+            <button
+              onClick={() => { setDrawerOpen(false); setIsApiModalOpen(true); }}
+              className="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-cyan-300 hover:bg-cyan-500/10 border border-cyan-500/30 min-h-[48px] transition-colors"
+            >
+              <Server className="w-[18px] h-[18px] text-cyan-400" />
+              <span>Developer REST API</span>
+            </button>
+            <button
+              onClick={() => { setActiveView('browse'); setDrawerOpen(false); setSidebarOpen(true); }}
+              className="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-zinc-300 hover:bg-zinc-900 border border-transparent min-h-[48px] transition-colors"
+            >
+              <LayoutGrid className="w-[18px] h-[18px] text-cyan-400" />
+              <span>Categories</span>
+            </button>
+            <div className="mt-auto pt-4 border-t border-zinc-800">
+              {authUser ? (
+                <>
+                  <p className="text-xs text-zinc-400 mb-2 truncate">Signed in as <span className="text-cyan-300">{authUser.email}</span></p>
+                  <button onClick={() => { setDrawerOpen(false); void signOut(); }} className="w-full px-4 py-3 rounded-xl bg-zinc-900 text-zinc-200 text-sm font-semibold border border-zinc-700 min-h-[48px]">
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={() => void signInWithGoogle()}
+                  disabled={!authConfigured}
+                  title={authConfigured ? 'Sign in with Google' : 'Google sign-in not configured yet — bookmarks saved on this device only'}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white text-sm font-bold text-zinc-900 min-h-[48px] shadow-[0_0_18px_rgba(255,255,255,0.25)] disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  <span aria-hidden="true" className="font-black">G</span>
+                  Sign in with Google
+                </button>
+              )}
+            </div>
+          </nav>
+        </div>
+      )}
 
       {activeView === 'creator' ? (
         <Suspense fallback={<ViewSkeleton />}>
