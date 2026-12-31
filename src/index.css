@@ -441,3 +441,45 @@ html {
   to { opacity: 1; transform: translateX(0); }
 }
 .drawer-panel { animation: drawer-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* ── Phone audit fixes (31 Dec): compact cards, tap targets, titles ── */
+@media (max-width: 640px) {
+  /* Hero: compact, ecosystem selector nearer the fold */
+  .hero-section { padding-top: 14px; padding-bottom: 12px; }
+  .hero-title { font-size: 28px; margin-bottom: 8px; }
+  .hero-copy { display: block; -webkit-line-clamp: unset; overflow: visible; margin-bottom: 12px; }
+
+  /* Compact repo cards: ~3.5-4 per screen, no dead space */
+  .repo-grid { gap: 10px; }
+  .repo-card { padding: 12px 14px; }
+  .repo-card .card-cat {
+    max-width: 148px; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; display: inline-block;
+  }
+  .repo-card .card-badge { font-size: 12px; }
+  .repo-card .card-desc { margin-bottom: 8px; color: #d4d4d8; }
+  /* Tap targets >=44px (visual icons unchanged) */
+  .repo-card button { min-width: 44px; min-height: 44px; }
+
+  /* Repo detail: title full-width below badges, breaks only at '/' */
+  .detail-header { flex-wrap: wrap; padding: 16px; gap: 10px; }
+  .detail-head-main { flex: 1 1 100%; }
+  .detail-title {
+    white-space: normal; overflow: visible; text-overflow: clip;
+    overflow-wrap: normal; word-break: normal; font-size: 19px;
+  }
+
+  /* Trending: 2-line wrap instead of hard truncation */
+  .trending-title, .trending-desc {
+    white-space: normal; overflow: hidden; text-overflow: clip;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+
+  /* Creator heading: clean two-line stack */
+  .creator-title { flex-wrap: wrap; font-size: 17px; row-gap: 0; }
+  .creator-title-sub { display: block; width: 100%; }
+}
+@media (max-width: 640px) {
+  .repo-card .card-badge-extra { display: none; }
+  .repo-card .card-cat { max-width: 210px; }
+}

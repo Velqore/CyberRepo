@@ -32,7 +32,7 @@ function RepoRow({ repo, categoryName, handlers, badge }: {
     <div className="flex items-center gap-3 p-3.5 rounded-2xl dark-minimal-panel border border-zinc-800 hover:border-cyan-500/40 transition-colors">
       <button onClick={() => handlers.onOpenRepo(repo)} className="flex-1 min-w-0 text-left">
         <span className="flex items-center gap-2 flex-wrap">
-          <span className="font-bold text-sm text-white font-display truncate">{repo.full_name}</span>
+          <span className="trending-title font-bold text-sm text-white font-display truncate">{repo.full_name}</span>
           {badge && (
             <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">{badge}</span>
           )}
@@ -40,7 +40,7 @@ function RepoRow({ repo, categoryName, handlers, badge }: {
             <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">{categoryName}</span>
           )}
         </span>
-        <span className="block text-xs text-zinc-400 truncate mt-0.5">{repo.description ?? 'No description provided.'}</span>
+        <span className="trending-desc block text-xs text-zinc-300 truncate mt-0.5">{repo.description ?? 'No description provided.'}</span>
       </button>
       <span className="hidden sm:flex items-center gap-1 text-xs font-mono text-amber-400 flex-shrink-0">
         <Star className="w-3.5 h-3.5 fill-amber-400" /> {formatCount(repo.stars)}
@@ -694,8 +694,8 @@ export function CommandPalette({ open, onClose, repositories, actions, onOpenRep
                 }`}
               >
                 <span className="min-w-0">
-                  <span className="block text-sm font-bold text-white font-display truncate">{r.full_name}</span>
-                  <span className="block text-xs text-zinc-400 truncate">{r.description ?? ''}</span>
+                  <span className="trending-title block text-sm font-bold text-white font-display truncate">{r.full_name}</span>
+                  <span className="trending-desc block text-xs text-zinc-300 truncate">{r.description ?? ''}</span>
                 </span>
                 <span className="flex items-center gap-1 text-xs font-mono text-amber-400 flex-shrink-0">
                   <Star className="w-3.5 h-3.5 fill-amber-400" /> {formatCount(r.stars)}
