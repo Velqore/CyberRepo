@@ -1930,6 +1930,16 @@ export default function App() {
                         About the creator
                       </button>
                     </li>
+                    <li>
+                      <a className="hover:text-cyan-300" href="/privacy.html">
+                        Privacy Policy
+                      </a>
+                    </li>
+                    <li>
+                      <a className="hover:text-cyan-300" href="/terms.html">
+                        Terms of Service
+                      </a>
+                    </li>
                   </ul>
                 </nav>
               </div>

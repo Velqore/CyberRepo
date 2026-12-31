@@ -51,8 +51,14 @@ redirect host. Two routes:
 1. Google Cloud Console → **Google Auth Platform → Branding** (older UI:
    APIs & Services → OAuth consent screen).
 2. App name: **CyberRepo Hub**; add app logo (square PNG), support email.
-3. App domain: homepage `https://cyberrepo.dpdns.org`, privacy policy and
-   terms URLs on the same domain; Authorized domain: `cyberrepo.dpdns.org`.
+3. App domain: homepage `https://cyberrepo.dpdns.org`, privacy policy
+   `https://cyberrepo.dpdns.org/privacy.html`, terms
+   `https://cyberrepo.dpdns.org/terms.html` (real static pages in
+   `public/privacy.html` / `public/terms.html`, linked from the site
+   footer); Authorized domain: `cyberrepo.dpdns.org`. If Google says the
+   homepage domain is "not registered to you", verify ownership in Google
+   Search Console (DNS TXT or HTML file for the domain you control) and
+   wait ~24h before requesting re-verification.
 4. Audience: External → **Publish app** (Testing mode limits to test users
    and shows warnings). Basic scopes (email/profile) usually need no full
    verification, but branding/logo display may require Google verification
