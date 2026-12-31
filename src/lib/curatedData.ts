@@ -1,5 +1,9 @@
 import type { Category, Repository } from './supabase';
 
+/** Date the curated snapshot below was last reviewed/refreshed. Shown in UI. */
+export const CURATED_DATA_UPDATED = '2026-12-31';
+export const CURATED_DATA_UPDATED_LABEL = '31 Dec 2026';
+
 export interface TechCommunityMeta {
   id: string;
   name: string;
@@ -252,6 +256,15 @@ export const FALLBACK_CATEGORIES: Category[] = [
     icon: 'Radio',
     color: 'amber',
     sort_order: 19,
+  },
+  {
+    id: 'cat-learning',
+    name: 'Learning & Awesome Lists',
+    slug: 'learning-awesome-lists',
+    description: 'Roadmaps, free books, curricula, and awesome-list indexes for structured self-learning.',
+    icon: 'GraduationCap',
+    color: 'amber',
+    sort_order: 20,
   },
 ];
 
@@ -3662,10 +3675,10 @@ export const FALLBACK_REPOSITORIES: Repository[] = [
     "id": "repo-244",
     "category_id": "cat-frontend",
     "name": "react",
-    "owner": "facebook",
-    "full_name": "facebook/react",
+    "owner": "react",
+    "full_name": "react/react",
     "description": "The library for web and native user interfaces with a concurrent renderer.",
-    "url": "https://github.com/facebook/react",
+    "url": "https://github.com/react/react",
     "stars": 228000,
     "language": "JavaScript",
     "topics": ["ui", "react", "frontend", "declarative"],
@@ -9264,7 +9277,7 @@ export const FALLBACK_REPOSITORIES: Repository[] = [
     "name": "vue",
     "owner": "vuejs",
     "full_name": "vuejs/vue",
-    "description": "Progressive JavaScript framework (Vue 2).",
+    "description": "Legacy Vue 2 framework repository (Vue 3 lives in vuejs/core).",
     "url": "https://github.com/vuejs/vue",
     "stars": 208000,
     "language": "JavaScript",
@@ -10296,7 +10309,7 @@ export const FALLBACK_REPOSITORIES: Repository[] = [
   },
   {
     "id": "repo-718",
-    "category_id": "cat-backend",
+    "category_id": "cat-learning",
     "name": "public-apis",
     "owner": "public-apis",
     "full_name": "public-apis/public-apis",
@@ -15896,7 +15909,7 @@ export const FALLBACK_REPOSITORIES: Repository[] = [
   },
   {
     "id": "repo-1118",
-    "category_id": "cat-systems",
+    "category_id": "cat-learning",
     "name": "awesome",
     "owner": "sindresorhus",
     "full_name": "sindresorhus/awesome",
@@ -15910,7 +15923,7 @@ export const FALLBACK_REPOSITORIES: Repository[] = [
   },
   {
     "id": "repo-1119",
-    "category_id": "cat-systems",
+    "category_id": "cat-learning",
     "name": "free-programming-books",
     "owner": "EbookFoundation",
     "full_name": "EbookFoundation/free-programming-books",
@@ -15924,7 +15937,7 @@ export const FALLBACK_REPOSITORIES: Repository[] = [
   },
   {
     "id": "repo-1120",
-    "category_id": "cat-systems",
+    "category_id": "cat-learning",
     "name": "developer-roadmap",
     "owner": "kamranahmedse",
     "full_name": "kamranahmedse/developer-roadmap",
@@ -15938,7 +15951,7 @@ export const FALLBACK_REPOSITORIES: Repository[] = [
   },
   {
     "id": "repo-1121",
-    "category_id": "cat-systems",
+    "category_id": "cat-learning",
     "name": "computer-science",
     "owner": "ossu",
     "full_name": "ossu/computer-science",

@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "generatedAt": "2026-08-21T07:34:39.686Z",
-    "count": 19,
+    "generatedAt": "2026-12-31T09:09:19.762Z",
+    "count": 20,
     "version": "1.0"
   },
   "data": [
@@ -175,6 +175,15 @@
       "icon": "Radio",
       "color": "amber",
       "sort_order": 19
+    },
+    {
+      "id": "cat-learning",
+      "name": "Learning & Awesome Lists",
+      "slug": "learning-awesome-lists",
+      "description": "Roadmaps, free books, curricula, and awesome-list indexes for structured self-learning.",
+      "icon": "GraduationCap",
+      "color": "amber",
+      "sort_order": 20
     }
   ]
 }

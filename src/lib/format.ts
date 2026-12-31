@@ -1,8 +1,14 @@
+/** Compact count formatting: 999 → "999", 12_400 → "12.4k", 26_218_900 → "26.2M". */
+export function formatCount(n: number): string {
+  if (!Number.isFinite(n)) return '—';
+  const abs = Math.abs(n);
+  if (abs >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (abs >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}k`;
+  return n.toLocaleString();
+}
+
 export function formatStars(stars: number): string {
-  if (stars >= 1000) {
-    return `${(stars / 1000).toFixed(1).replace(/\.0$/, '')}k`;
-  }
-  return stars.toLocaleString();
+  return formatCount(stars);
 }
 
 export function getLanguageColor(language: string | null): string {

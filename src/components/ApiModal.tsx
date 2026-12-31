@@ -1,17 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { SITE_URL } from '@/lib/site';
 import {
-  Terminal,
   Copy,
   Check,
   X,
   Server,
-  Database,
   ExternalLink,
   Code2,
   Cpu,
   Layers,
-  Sparkles,
   Radio,
   FileJson,
   Zap,
@@ -29,7 +26,51 @@ export function ApiModal({ isOpen, onClose, initialRepoName }: ApiModalProps) {
   const [selectedEndpoint, setSelectedEndpoint] = useState<number>(0);
   const [selectedLang, setSelectedLang] = useState<LangTab>('curl');
   const [copied, setCopied] = useState(false);
-  const [searchFilter, setSearchFilter] = useState('');
+  const [playgroundResult, setPlaygroundResult] = useState<string | null>(null);
+  const [playgroundStatus, setPlaygroundStatus] = useState<string | null>(null);
+  const [playgroundLoading, setPlaygroundLoading] = useState(false);
+  const [responseCopied, setResponseCopied] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previouslyFocused = useRef<Element | null>(null);
+
+  // Esc to close, focus trap, focus return (dialog a11y).
+  useEffect(() => {
+    if (!isOpen) return;
+    previouslyFocused.current = document.activeElement;
+    const dialog = dialogRef.current;
+    const focusables = () =>
+      dialog
+        ? Array.from(
+            dialog.querySelectorAll<HTMLElement>(
+              'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            )
+          ).filter((el) => !el.hasAttribute('disabled'))
+        : [];
+    focusables()[0]?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      } else if (e.key === 'Tab') {
+        const els = focusables();
+        if (els.length === 0) return;
+        const first = els[0];
+        const last = els[els.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('keydown', onKey, true);
+      (previouslyFocused.current as HTMLElement | null)?.focus?.();
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -124,7 +165,7 @@ else:
       />
 
       {/* Cyber API Modal Container */}
-      <div className="relative w-full max-w-4xl max-h-[92vh] overflow-hidden rounded-3xl bg-[#090e1a] border border-cyan-500/40 shadow-[0_0_60px_rgba(34,211,238,0.25)] flex flex-col z-10 animate-modal-in">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="CyberRepo Developer REST API" className="relative w-full max-w-4xl max-h-[92vh] overflow-hidden rounded-3xl bg-[#090e1a] border border-cyan-500/40 shadow-[0_0_60px_rgba(34,211,238,0.25)] flex flex-col z-10 animate-modal-in">
         {/* Top Glow bar */}
         <div className="h-1 w-full bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 animate-pulse" />
 
@@ -163,6 +204,7 @@ else:
             </a>
             <button
               onClick={onClose}
+              aria-label="Close API dialog"
               className="p-2 rounded-xl hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors border border-transparent hover:border-zinc-700"
             >
               <X className="w-5 h-5" />
@@ -302,6 +344,73 @@ else:
                 <code>{currentCode}</code>
               </pre>
             </div>
+          </div>
+
+          {/* API Playground: run the selected endpoint live */}
+          <div className="p-4 rounded-2xl bg-zinc-950/70 border border-cyan-500/25 text-xs font-mono space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-zinc-200 font-bold flex items-center gap-2">
+                <Zap className="w-3.5 h-3.5 text-cyan-400" /> 3. TRY IT LIVE (PLAYGROUND)
+              </span>
+              <div className="flex items-center gap-2">
+                {playgroundStatus && <span className="text-zinc-400">{playgroundStatus}</span>}
+                <button
+                  onClick={async () => {
+                    setPlaygroundLoading(true);
+                    setPlaygroundResult(null);
+                    const started = performance.now();
+                    try {
+                      const res = await fetch(`${window.location.origin}${currentEp.url}`, { headers: { Accept: 'application/json' } });
+                      const text = await res.text();
+                      const ms = Math.round(performance.now() - started);
+                      setPlaygroundStatus(`${res.status} · ${ms}ms · ${(text.length / 1024).toFixed(1)} kB`);
+                      try {
+                        const json = JSON.parse(text);
+                        const preview = {
+                          metadata: json.metadata ?? null,
+                          data: Array.isArray(json.data) ? json.data.slice(0, 2) : json.data,
+                          note: Array.isArray(json.data)
+                            ? `Preview: first 2 of ${json.data.length} entries. Copy response for full payload.`
+                            : undefined,
+                        };
+                        setPlaygroundResult(JSON.stringify(preview, null, 2));
+                        (window as unknown as { __cyberrepoLastApiResponse?: string }).__cyberrepoLastApiResponse = text;
+                      } catch {
+                        setPlaygroundResult(text.slice(0, 4000));
+                      }
+                    } catch (err) {
+                      setPlaygroundStatus('Request failed');
+                      setPlaygroundResult(err instanceof Error ? err.message : 'Network error');
+                    } finally {
+                      setPlaygroundLoading(false);
+                    }
+                  }}
+                  disabled={playgroundLoading}
+                  className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold disabled:opacity-50"
+                >
+                  {playgroundLoading ? 'RUNNING…' : '▶ RUN REQUEST'}
+                </button>
+                {playgroundResult && (
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(
+                        (window as unknown as { __cyberrepoLastApiResponse?: string }).__cyberrepoLastApiResponse ?? playgroundResult
+                      );
+                      setResponseCopied(true);
+                      setTimeout(() => setResponseCopied(false), 2000);
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-zinc-800 text-zinc-200 border border-zinc-700 font-bold"
+                  >
+                    {responseCopied ? 'COPIED ✓' : 'COPY RESPONSE'}
+                  </button>
+                )}
+              </div>
+            </div>
+            {playgroundResult && (
+              <pre className="max-h-64 overflow-auto rounded-xl bg-zinc-950 border border-zinc-800 p-3 text-[11px] leading-relaxed text-emerald-300/90 whitespace-pre">
+                {playgroundResult}
+              </pre>
+            )}
           </div>
 
           {/* Quick Endpoint Info & Response Schema Preview */}

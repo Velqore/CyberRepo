@@ -302,3 +302,37 @@ body {
   background: #0284c7;
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
 }
+
+/* ── Smoothness + accessibility (blueprint round) ─────────────────────── */
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid rgba(34, 211, 238, 0.85);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+/* Below-fold sections: skip rendering work until near viewport */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+/* Skeleton shimmer — transform/opacity only, no layout thrash */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+.skeleton {
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+  background: linear-gradient(135deg, rgba(34,211,238,0.08), rgba(168,85,247,0.08));
+}
+/* Respect reduced motion: kill ambient animation, keep layout identical */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html {
+  scroll-behavior: smooth;
+}
