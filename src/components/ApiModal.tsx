@@ -193,8 +193,6 @@ else:
           <div className="flex items-center gap-2">
             <a
               href={fullUrl}
-              target="_blank"
-              rel="noopener noreferrer"
               className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-mono font-bold text-zinc-300 hover:text-cyan-300 transition-all shadow-sm"
               title="Open Raw JSON Endpoint"
             >
@@ -428,8 +426,6 @@ else:
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <a
                 href={fullUrl}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-300 font-bold text-xs font-mono transition-all"
               >
                 <Zap className="w-3.5 h-3.5" />

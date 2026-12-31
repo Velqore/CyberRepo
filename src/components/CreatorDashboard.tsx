@@ -311,8 +311,6 @@ export function CreatorDashboard({ onToast }: CreatorDashboardProps) {
 
           <a
             href={profile.html_url}
-            target="_blank"
-            rel="noopener noreferrer"
             className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-mono font-black text-xs hover:brightness-110 shadow-[0_0_15px_rgba(34,211,238,0.35)] transition-all"
           >
             <Github className="w-4 h-4" />
@@ -379,8 +377,6 @@ export function CreatorDashboard({ onToast }: CreatorDashboardProps) {
               {profile.blog && (
                 <a
                   href={profile.blog.startsWith('http') ? profile.blog : `https://${profile.blog}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="mt-5 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-zinc-900 to-zinc-850 hover:from-cyan-950/40 hover:to-blue-950/40 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-bold hover:border-cyan-400 transition-all shadow-md group"
                 >
                   <Globe className="w-4 h-4 text-cyan-400 group-hover:rotate-12 transition-transform" />
@@ -646,8 +642,6 @@ export function CreatorDashboard({ onToast }: CreatorDashboardProps) {
                         {repo.homepage && (
                           <a
                             href={repo.homepage}
-                            target="_blank"
-                            rel="noopener noreferrer"
                             className="px-2 py-0.5 rounded-md text-[9px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 hover:bg-emerald-500/20 transition-all shadow-sm"
                             title="Open live deployment"
                           >
@@ -717,8 +711,6 @@ export function CreatorDashboard({ onToast }: CreatorDashboardProps) {
                       {repo.homepage && (
                         <a
                           href={repo.homepage}
-                          target="_blank"
-                          rel="noopener noreferrer"
                           className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold transition-all shadow-sm"
                         >
                           <Globe className="w-3.5 h-3.5" />
@@ -728,8 +720,6 @@ export function CreatorDashboard({ onToast }: CreatorDashboardProps) {
 
                       <a
                         href={repo.html_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
                         className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 hover:border-cyan-400 text-zinc-200 text-xs font-mono font-semibold transition-all group-hover:text-cyan-300"
                       >
                         <Github className="w-3.5 h-3.5 text-cyan-400" />
