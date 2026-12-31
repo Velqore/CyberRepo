@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Github,
   Star,
@@ -72,6 +72,14 @@ export function CreatorDashboard({ onToast }: CreatorDashboardProps) {
       output: 'Break it. Fix it. Own it. Cutting through bugs like a katana.',
     },
   ]);
+
+  const terminalBodyRef = useRef<HTMLDivElement>(null);
+
+  // Keep the prompt in view after every command (smooth, transform-free scroll).
+  useEffect(() => {
+    const el = terminalBodyRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [terminalHistory]);
 
   const loadData = async () => {
     setLoading(true);
@@ -421,7 +429,7 @@ export function CreatorDashboard({ onToast }: CreatorDashboardProps) {
             </div>
 
             {/* Terminal Body */}
-            <div className="p-4 bg-[#05070d]/95 font-mono text-xs text-zinc-200 h-52 overflow-y-auto space-y-2.5 scrollbar-thin">
+            <div ref={terminalBodyRef} className="p-4 bg-[#05070d]/95 font-mono text-xs text-zinc-200 h-52 overflow-y-auto space-y-2.5 scrollbar-thin">
               <div className="text-zinc-500 select-none pb-1 border-b border-zinc-900">
                 [SYSTEM ACTIVE] Velqore Operator Matrix v2.6 -- Node: /dev/cyber
               </div>

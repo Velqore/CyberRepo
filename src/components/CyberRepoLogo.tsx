@@ -234,7 +234,7 @@ function HeaderLogo() {
       {/* Text */}
       <div>
         <div className="flex items-center gap-1.5">
-          <h1 className="text-base font-black text-white tracking-tight font-display" style={{ fontFamily: "'Orbitron', 'Space Grotesk', monospace" }}>
+          <p className="text-base font-black text-white tracking-tight font-display" style={{ fontFamily: "'Orbitron', 'Space Grotesk', monospace" }}>
             CYBER
             <span
               style={{
@@ -247,7 +247,7 @@ function HeaderLogo() {
             >
               REPO
             </span>
-          </h1>
+          </p>
           <span className="px-1.5 rounded text-[9px] font-mono font-bold bg-purple-500/10 text-purple-300 border border-purple-500/30">
             MULTI-ECOSYSTEM
           </span>
@@ -546,7 +546,7 @@ function HeroLogo() {
             className="relative"
             style={{ marginBottom: 6 }}
           >
-            <h2
+            <p aria-hidden="true"
               style={{
                 fontFamily: "'Orbitron', 'Space Grotesk', monospace",
                 fontWeight: 900,
@@ -561,8 +561,8 @@ function HeroLogo() {
               }}
             >
               CYBERREPO
-            </h2>
-            <h2
+            </p>
+            <p aria-hidden="true"
               style={{
                 fontFamily: "'Orbitron', 'Space Grotesk', monospace",
                 fontWeight: 900,
@@ -577,10 +577,10 @@ function HeroLogo() {
               }}
             >
               CYBERREPO
-            </h2>
+            </p>
 
             {/* Main text */}
-            <h2
+            <p aria-hidden="true"
               style={{
                 fontFamily: "'Orbitron', 'Space Grotesk', monospace",
                 fontWeight: 900,
@@ -610,7 +610,7 @@ function HeroLogo() {
               >
                 REPO
               </span>
-            </h2>
+            </p>
           </div>
 
           {/* Tagline */}

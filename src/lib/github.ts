@@ -16,6 +16,9 @@ export interface GitHubSearchResult {
   created_at: string;
   homepage: string | null;
   size: number;
+  archived?: boolean;
+  pushed_at?: string;
+  default_branch?: string;
 }
 
 export interface GitHubUserProfile {
@@ -83,13 +86,47 @@ const COMMUNITY_TOPIC_FILTERS: Record<TechCommunity, string> = {
   systems: 'topic:systems OR topic:compiler OR topic:kernel OR topic:os OR topic:c OR topic:rust',
 };
 
+export type LiveSort = 'relevance' | 'stars' | 'updated' | 'forks';
+
+export interface GitHubSearchPage {
+  items: GitHubSearchResult[];
+  totalCount: number;
+  /** True when results came from the local fallback catalog (rate limit / offline). */
+  fromFallback: boolean;
+}
+
+/**
+ * Re-rank so an exact repo-name / owner match beats a merely popular
+ * substring match (searching "react" must surface react/react first).
+ */
+export function rankByRelevance(items: GitHubSearchResult[], query: string): GitHubSearchResult[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return items;
+  const score = (r: GitHubSearchResult): number => {
+    const name = r.name.toLowerCase();
+    const owner = r.owner?.login?.toLowerCase() ?? '';
+    const full = r.full_name.toLowerCase();
+    let sc = Math.log10(Math.max(1, r.stargazers_count)) * 10;
+    if (full === q) sc += 1000;
+    if (name === q) sc += 600;
+    if (owner === q) sc += 300;
+    if (name.startsWith(q)) sc += 120;
+    if (full.includes(q)) sc += 60;
+    if (r.topics?.some((t) => t.toLowerCase() === q)) sc += 40;
+    return sc;
+  };
+  return [...items].sort((a, b) => score(b) - score(a));
+}
+
 export async function searchGitHubRepos(
   query: string,
   community: TechCommunity = 'all',
-  signal?: AbortSignal
-): Promise<GitHubSearchResult[]> {
+  signal?: AbortSignal,
+  page = 1,
+  sort: LiveSort = 'relevance'
+): Promise<GitHubSearchPage> {
   const trimmed = query.trim();
-  if (!trimmed) return [];
+  if (!trimmed) return { items: [], totalCount: 0, fromFallback: false };
 
   let queryString = trimmed;
   const communityFilter = COMMUNITY_TOPIC_FILTERS[community];
@@ -99,10 +136,12 @@ export async function searchGitHubRepos(
 
   const params = new URLSearchParams({
     q: queryString,
-    sort: 'stars',
     order: 'desc',
     per_page: '36',
+    page: String(page),
   });
+  // 'relevance' = GitHub best-match (no sort param) + our exact-match boost.
+  if (sort !== 'relevance') params.set('sort', sort);
 
   try {
     const res = await fetch(`https://api.github.com/search/repositories?${params}`, {
@@ -111,22 +150,25 @@ export async function searchGitHubRepos(
     });
 
     if (!res.ok) {
-      if (res.status === 403) {
-        // Return local match fallback for smooth UX
-        return fallbackGlobalSearch(trimmed, community);
+      if (res.status === 403 || res.status === 429) {
+        const items = rankByRelevance(fallbackGlobalSearch(trimmed, community), trimmed);
+        return { items, totalCount: items.length, fromFallback: true };
       }
       throw new Error(`GitHub search responded with status ${res.status}`);
     }
 
     const data = await res.json();
-    const items = (data.items ?? []) as GitHubSearchResult[];
-    if (items.length === 0) {
-      return fallbackGlobalSearch(trimmed, community);
+    const raw = (data.items ?? []) as GitHubSearchResult[];
+    if (raw.length === 0 && page === 1) {
+      const items = rankByRelevance(fallbackGlobalSearch(trimmed, community), trimmed);
+      return { items, totalCount: items.length, fromFallback: items.length > 0 };
     }
-    return items;
+    const items = sort === 'relevance' && page === 1 ? rankByRelevance(raw, trimmed) : raw;
+    return { items, totalCount: data.total_count ?? items.length, fromFallback: false };
   } catch (err: any) {
     if (err?.name === 'AbortError') throw err;
-    return fallbackGlobalSearch(trimmed, community);
+    const items = rankByRelevance(fallbackGlobalSearch(trimmed, community), trimmed);
+    return { items, totalCount: items.length, fromFallback: true };
   }
 }
 
@@ -139,6 +181,40 @@ export async function fetchGitHubRepoDetails(
     });
     if (!res.ok) return null;
     return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+/** Raw README markdown (truncated for preview), null when unavailable. */
+export async function fetchRepoReadme(fullName: string): Promise<string | null> {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${fullName}/readme`, {
+      headers: { Accept: 'application/vnd.github.raw+json' },
+    });
+    if (!res.ok) return null;
+    const text = await res.text();
+    return text.slice(0, 6000);
+  } catch {
+    return null;
+  }
+}
+
+export interface LatestRelease {
+  tag: string;
+  publishedAt: string;
+  url: string;
+}
+
+export async function fetchLatestRelease(fullName: string): Promise<LatestRelease | null> {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${fullName}/releases/latest`, {
+      headers: { Accept: 'application/vnd.github+json' },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data?.tag_name) return null;
+    return { tag: data.tag_name, publishedAt: data.published_at, url: data.html_url };
   } catch {
     return null;
   }
@@ -413,9 +489,9 @@ const GLOBAL_SEARCH_CATALOG: GitHubSearchResult[] = [
   {
     id: 10270250,
     name: "react",
-    full_name: "facebook/react",
-    owner: { login: "facebook", avatar_url: "https://avatars.githubusercontent.com/u/69631?v=4" },
-    html_url: "https://github.com/facebook/react",
+    full_name: "react/react",
+    owner: { login: "react", avatar_url: "https://avatars.githubusercontent.com/u/69631?v=4" },
+    html_url: "https://github.com/react/react",
     description: "The library for web and native user interfaces.",
     stargazers_count: 228000,
     forks_count: 46200,
