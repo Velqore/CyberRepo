@@ -481,5 +481,7 @@ html {
 }
 @media (max-width: 640px) {
   .repo-card .card-badge-extra { display: none; }
-  .repo-card .card-cat { max-width: 210px; }
+  /* 360px: icon + category + compare/bookmark (44px) must fit one row;
+     stars/forks live in bottom meta row on phone */
+  .repo-card .card-cat { max-width: 150px; }
 }
