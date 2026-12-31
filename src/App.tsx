@@ -15,6 +15,7 @@ import { computeHealth, repoShareText, repoDeepLink } from '@/lib/repoUtils';
 import {
   loadCollections, saveCollections, decodeCollectionShare, type Collection,
 } from '@/lib/collections';
+import { authConfigured, useAuth, useLibrarySync } from '@/lib/authSync';
 import {
   FALLBACK_CATEGORIES,
   FALLBACK_REPOSITORIES,
@@ -54,6 +55,21 @@ const CommandPalette = lazy(() =>
 
 /** Ecosystems = named communities (excludes the "All" selector). One truth. */
 const ECOSYSTEM_COUNT = TECH_COMMUNITIES.filter((c) => c.id !== 'all').length;
+
+/** Phone layout (<=640px): page-wise, calm browsing — 6 repos/page. */
+function useIsPhone(): boolean {
+  // Start false so first render matches the prerendered HTML (hydration),
+  // then adopt the real phone state on mount.
+  const [isPhone, setIsPhone] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 640px)');
+    setIsPhone(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsPhone(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return isPhone;
+}
 
 import {
   Search,
@@ -194,7 +210,12 @@ function useBookmarks() {
     });
   }, []);
 
-  return { bookmarks, toggle };
+  const replaceAll = useCallback((next: Set<string>) => {
+    setBookmarks(next);
+    try { localStorage.setItem('cyberrepo_bookmarks', JSON.stringify([...next])); } catch { /* private mode */ }
+  }, []);
+
+  return { bookmarks, toggle, replaceAll };
 }
 
 interface ModalRepo {
@@ -257,7 +278,8 @@ export default function App() {
   // Pagination states
   const [page, setPage] = useState(1);
   const [githubPage, setGithubPage] = useState(1);
-  const PAGE_SIZE = 12;
+  const isPhone = useIsPhone();
+  const PAGE_SIZE = isPhone ? 6 : 12;
 
   // GitHub live search state
   const [githubResults, setGithubResults] = useState<GitHubSearchResult[]>([]);
@@ -309,7 +331,7 @@ export default function App() {
   const [modalRepo, setModalRepo] = useState<ModalRepo | null>(null);
   const [modalLoading, setModalLoading] = useState(false);
 
-  const { bookmarks, toggle: toggleBookmark } = useBookmarks();
+  const { bookmarks, toggle: toggleBookmark, replaceAll: replaceBookmarks } = useBookmarks();
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -555,6 +577,14 @@ export default function App() {
   useEffect(() => {
     setGithubPage(1);
   }, [githubResults]);
+  useEffect(() => { setPage(1); setGithubPage(1); }, [isPhone]);
+  // Phone: keep the active ecosystem pill centered in the swipe bar.
+  useEffect(() => {
+    if (!isPhone) return;
+    document
+      .querySelector('#eco-bar [data-eco-active="true"]')
+      ?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [activeCommunity, githubCommunity, searchMode, isPhone]);
 
   const totalPages = Math.max(1, Math.ceil(filteredRepos.length / PAGE_SIZE));
   const pagedRepos = filteredRepos.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -664,6 +694,18 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const { user: authUser, signInWithGoogle, signOut } = useAuth();
+  useLibrarySync({
+    user: authUser,
+    bookmarks,
+    collections,
+    applyMerged: (mergedBookmarks, mergedCollections) => {
+      replaceBookmarks(mergedBookmarks);
+      setCollections(mergedCollections);
+    },
+    onSynced: () => showToast('Bookmarks & collections synced to your account'),
+  });
+
   const featureHandlers: FeatureRepoHandlers = useMemo(
     () => ({
       onOpenRepo: openCuratedRepo,
@@ -748,7 +790,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#06080d] text-zinc-100 overflow-x-hidden font-sans relative selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div className="app-shell min-h-screen bg-[#06080d] text-zinc-100 overflow-x-hidden font-sans relative selection:bg-cyan-500/30 selection:text-cyan-200">
       {/* 3D Cinematic interactive canvas background */}
       <CinematicBackground />
 
@@ -839,7 +881,7 @@ export default function App() {
       )}
 
       {/* Top Cyber Telemetry Status Bar */}
-      <div className="relative z-50 border-b border-white/[0.06] bg-[#06080d]/90 backdrop-blur-md text-[11px] font-mono text-zinc-400">
+      <div className="telemetry-bar relative z-50 border-b border-white/[0.06] bg-[#06080d]/90 backdrop-blur-md text-[11px] font-mono text-zinc-400">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1.5 text-cyan-400 font-semibold">
@@ -965,13 +1007,41 @@ export default function App() {
 
               <a
                 href="https://github.com/Velqore/CyberRepo"
-                target="_blank"
-                rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-850 text-xs font-medium whitespace-nowrap text-amber-300 transition-colors border border-amber-500/30 hover:border-amber-400/60 shadow-sm"
               >
                 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                 <span className="hidden xl:inline">Star on GitHub</span>
               </a>
+
+              {authConfigured ? (
+                authUser ? (
+                  <button
+                    onClick={() => void signOut()}
+                    title={`Signed in as ${authUser.email ?? 'Google user'} — tap to sign out`}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-xs font-medium text-emerald-300 border border-emerald-500/40 min-h-[40px]"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                    <span className="hidden sm:inline max-w-[140px] truncate">{authUser.email ?? 'Signed in'}</span>
+                    <span className="sm:hidden">Synced</span>
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => void signInWithGoogle()}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white text-xs font-bold text-zinc-900 border border-zinc-300 min-h-[40px]"
+                  >
+                    <span aria-hidden="true" className="font-black">G</span>
+                    <span className="hidden sm:inline">Sign in with Google</span>
+                    <span className="sm:hidden">Sign in</span>
+                  </button>
+                )
+              ) : (
+                <span
+                  title="Google sign-in not configured yet — bookmarks are saved on this device only"
+                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 text-[11px] font-mono text-zinc-400 border border-zinc-800 min-h-[40px]"
+                >
+                  Local bookmarks
+                </span>
+              )}
 
               <button
                 onClick={() => setActiveView('creator')}
@@ -992,7 +1062,7 @@ export default function App() {
       </header>
 
       {/* Mobile nav tabs */}
-      <div className="md:hidden relative z-30 flex items-center gap-1 p-2 border-b border-zinc-850 bg-[#06080d]/90 backdrop-blur-xl overflow-x-auto">
+      <nav aria-label="Primary" className="mobile-bottom-nav md:hidden relative z-30 flex items-center gap-1 p-2 border-b border-zinc-850 bg-[#06080d]/90 backdrop-blur-xl overflow-x-auto">
         {[
           { id: 'browse' as ActiveView, label: 'Ecosystems', icon: Compass },
           { id: 'trending' as ActiveView, label: 'Trending', icon: TrendingUp },
@@ -1021,7 +1091,7 @@ export default function App() {
           <Server className="w-3.5 h-3.5" />
           <span>API</span>
         </button>
-      </div>
+      </nav>
 
       {activeView === 'creator' ? (
         <Suspense fallback={<ViewSkeleton />}>
@@ -1047,6 +1117,28 @@ export default function App() {
           />
         </Suspense>
       ) : activeView === 'favorites' ? (
+        <>
+        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+          <div className="auth-banner flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl dark-minimal-panel border border-cyan-500/25">
+            <p className="text-sm text-zinc-300">
+              {authUser
+                ? <>Signed in as <strong className="text-cyan-300">{authUser.email}</strong> — bookmarks &amp; collections sync across your devices.</>
+                : authConfigured
+                  ? 'Sign in with Google to sync bookmarks & collections across devices. Until then they live on this device.'
+                  : 'Bookmarks & collections are saved on this device. Google sign-in sync activates once Supabase keys are set (see docs/SUPABASE_AUTH_SETUP.md).'}
+            </p>
+            {authConfigured && !authUser && (
+              <button onClick={() => void signInWithGoogle()} className="px-4 py-2.5 rounded-xl bg-white text-zinc-900 text-sm font-bold min-h-[44px]">
+                Sign in with Google
+              </button>
+            )}
+            {authUser && (
+              <button onClick={() => void signOut()} className="px-4 py-2.5 rounded-xl bg-zinc-900 text-zinc-300 text-sm font-semibold border border-zinc-700 min-h-[44px]">
+                Sign out
+              </button>
+            )}
+          </div>
+        </div>
         <Suspense fallback={<ViewSkeleton />}>
           <CollectionsView
             repositories={repositories}
@@ -1057,6 +1149,7 @@ export default function App() {
             sharedImport={sharedImport}
           />
         </Suspense>
+        </>
       ) : (
         <>
           {/* Cinematic 3D Hero Section */}
@@ -1075,7 +1168,7 @@ export default function App() {
 
           {/* ──────────────── Multi-Community Ecosystem Tabs ──────────────── */}
           <div id="vault" className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6 scroll-mt-24">
-            <div className="p-4 rounded-2xl dark-minimal-panel border border-cyan-500/20 cyber-hud-corner shadow-lg">
+            <div className="eco-panel p-4 rounded-2xl dark-minimal-panel border border-cyan-500/20 cyber-hud-corner shadow-lg">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2 text-xs font-mono font-bold text-zinc-300">
                   <Globe className="w-4 h-4 text-cyan-400" />
@@ -1086,14 +1179,17 @@ export default function App() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+              <div id="eco-bar" className="eco-bar grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5" role="tablist" aria-label="Ecosystems">
                 {TECH_COMMUNITIES.map((comm) => {
                   const Icon = iconMap[comm.icon] ?? Compass;
                   const isActive = searchMode === 'curated' && activeCommunity === comm.id;
                   return (
                     <button
                       key={comm.id}
+                      role="tab"
+                      aria-selected={isActive}
                       aria-pressed={isActive}
+                      data-eco-active={isActive ? 'true' : undefined}
                       onClick={() => {
                         // Ecosystem selection is per-mode: live radar gets its
                         // topic filter, curated gets its community filter.
@@ -1119,17 +1215,17 @@ export default function App() {
                           setActiveCategory('all');
                         }
                       }}
-                      className={`flex flex-col items-start p-3 rounded-xl border text-left transition-all relative overflow-hidden group ${
+                      className={`eco-btn flex flex-col items-start p-3 rounded-xl border text-left transition-all relative overflow-hidden group ${
                         isActive
                           ? 'bg-gradient-to-br from-cyan-500/20 via-blue-600/15 to-transparent border-cyan-400 text-cyan-200 shadow-[0_0_15px_rgba(34,211,238,0.25)]'
                           : 'bg-zinc-950/60 border-zinc-850 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200 hover:bg-zinc-900'
                       }`}
                     >
-                      <div className="flex items-center justify-between w-full mb-1.5">
+                      <div className="eco-btn-icon flex items-center justify-between w-full mb-1.5">
                         <Icon className={`w-4 h-4 ${isActive ? 'text-cyan-400' : 'text-zinc-400 group-hover:text-cyan-300'}`} />
                         {isActive && <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />}
                       </div>
-                      <span className="text-xs font-bold font-display leading-tight line-clamp-2 min-h-[2rem] w-full">
+                      <span className="eco-btn-label text-xs font-bold font-display leading-tight line-clamp-2 min-h-[2rem] w-full">
                         {comm.name}
                       </span>
                     </button>
@@ -1139,7 +1235,7 @@ export default function App() {
 
               {/* Active Community Spotlight Banner */}
               {activeCommunity !== 'all' && (
-                <div className="mt-4 pt-3 border-t border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-950/40 p-3 rounded-xl border border-cyan-500/15">
+                <div className="eco-spotlight mt-4 pt-3 border-t border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-950/40 p-3 rounded-xl border border-cyan-500/15">
                   <div className="flex items-center gap-3">
                     <div className="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
                       {(() => {
@@ -1181,7 +1277,7 @@ export default function App() {
 
           {/* ──────────────── Search Controls Bar ──────────────── */}
           <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5">
-            <div className="p-4 rounded-2xl dark-minimal-panel shadow-[0_10px_35px_rgba(0,0,0,0.6)] border border-cyan-500/20 cyber-hud-corner">
+            <div className="search-panel p-4 rounded-2xl dark-minimal-panel shadow-[0_10px_35px_rgba(0,0,0,0.6)] border border-cyan-500/20 cyber-hud-corner">
               <div className="flex flex-col gap-3">
                 {/* Search mode toggle buttons & Quick Presets */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1393,7 +1489,7 @@ export default function App() {
                 </div>
 
                 {/* Quick 1-Click Search Presets */}
-                <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-mono text-zinc-400">
+                <div className="try-search-row flex items-center gap-1.5 flex-wrap text-[11px] font-mono text-zinc-400">
                   <span className="text-cyan-400 flex items-center gap-1">
                     <Sparkles className="w-3 h-3" /> TRY SEARCH:
                   </span>
@@ -1422,7 +1518,7 @@ export default function App() {
 
           {/* Topic filter pills for curated mode */}
           {searchMode === 'curated' && (
-            <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+            <div className="topic-row relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="flex items-center gap-1.5 text-xs text-zinc-400 font-mono font-semibold flex-shrink-0">
                   <Tag className="w-3.5 h-3.5 text-cyan-400" /> TAGS:
@@ -1456,6 +1552,28 @@ export default function App() {
                   </button>
                 )}
               </div>
+            </div>
+          )}
+
+          {/* Phone: compact category chips (one ecosystem page at a time) */}
+          {searchMode === 'curated' && (
+            <div className="category-chips" role="tablist" aria-label="Categories in this ecosystem">
+              <button
+                role="tab" aria-selected={activeCategory === 'all'}
+                onClick={() => setActiveCategory('all')}
+                className={activeCategory === 'all' ? 'chip chip-active' : 'chip'}
+              >
+                All · {communityRepoCount}
+              </button>
+              {communityCategories.map((cat) => (
+                <button
+                  key={cat.id} role="tab" aria-selected={activeCategory === cat.slug}
+                  onClick={() => setActiveCategory(cat.slug)}
+                  className={activeCategory === cat.slug ? 'chip chip-active' : 'chip'}
+                >
+                  {cat.name} · {repoCountByCategory[cat.id] ?? repoCountByCategory[cat.slug] ?? 0}
+                </button>
+              ))}
             </div>
           )}
 
@@ -1527,7 +1645,7 @@ export default function App() {
               {searchMode === 'curated' ? (
                 <>
                   {/* Results Sub-bar with pagination indicator */}
-                  <div className="flex items-center justify-between mb-5 flex-wrap gap-3 p-3 rounded-xl dark-minimal-panel border border-zinc-800">
+                  <div className="results-bar flex items-center justify-between mb-5 flex-wrap gap-3 p-3 rounded-xl dark-minimal-panel border border-zinc-800">
                     <div className="flex items-center gap-2 text-xs font-mono flex-wrap">
                       <span className="text-zinc-400">ECOSYSTEM:</span>
                       <span className="text-cyan-300 font-bold px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30">
@@ -1568,7 +1686,7 @@ export default function App() {
                     <EmptyState onClear={clearCuratedFilters} />
                   ) : (
                     <>
-                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                      <div key={`${activeCommunity}-${activeCategory}-${page}`} className="repo-grid page-enter grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                         {pagedRepos.map((repo, i) => {
                           const cat = categories.find((c) => c.id === repo.category_id);
                           return (
@@ -1614,7 +1732,7 @@ export default function App() {
                           total={totalPages}
                           onChange={(p) => {
                             setPage(p);
-                            window.scrollTo({ top: 400, behavior: 'smooth' });
+                            document.getElementById('vault')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                           }}
                         />
                       )}
@@ -1651,7 +1769,7 @@ export default function App() {
                     <EmptyState onClear={clearLiveFilters} />
                   ) : (
                     <>
-                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                      <div key={`live-${githubPage}`} className="repo-grid page-enter grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                         {pagedGithubResults.map((repo, i) => (
                           <RepoCard3D
                             key={repo.id}
@@ -1700,7 +1818,7 @@ export default function App() {
                           total={githubTotalPages}
                           onChange={(p) => {
                             setGithubPage(p);
-                            window.scrollTo({ top: 400, behavior: 'smooth' });
+                            document.getElementById('vault')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                           }}
                         />
                       )}
@@ -1746,7 +1864,7 @@ export default function App() {
                     The multi-ecosystem developer vault &amp; GitHub intelligence radar —{' '}
                     {totalRepos.toLocaleString()} curated repositories across {ECOSYSTEM_COUNT} ecosystems
                     and {categories.length} categories. Curated by{' '}
-                    <a href="https://github.com/Velqore" target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">
+                    <a href="https://github.com/Velqore" className="text-cyan-400 hover:underline">
                       @Velqore (Ayush Tyagi)
                     </a>.
                   </p>
@@ -1769,7 +1887,7 @@ export default function App() {
                   <p className="font-bold text-white font-display mb-3">Project</p>
                   <ul className="space-y-2 text-zinc-400">
                     <li>
-                      <a className="hover:text-cyan-300" href="https://github.com/Velqore/CyberRepo" target="_blank" rel="noopener noreferrer">
+                      <a className="hover:text-cyan-300" href="https://github.com/Velqore/CyberRepo">
                         GitHub repository
                       </a>
                     </li>
@@ -1779,12 +1897,12 @@ export default function App() {
                       </button>
                     </li>
                     <li>
-                      <a className="hover:text-cyan-300" href="https://github.com/Velqore/CyberRepo/issues/new" target="_blank" rel="noopener noreferrer">
+                      <a className="hover:text-cyan-300" href="https://github.com/Velqore/CyberRepo/issues/new">
                         Submit / report a repo
                       </a>
                     </li>
                     <li>
-                      <a className="hover:text-cyan-300" href="https://github.com/Velqore/CyberRepo#license" target="_blank" rel="noopener noreferrer">
+                      <a className="hover:text-cyan-300" href="https://github.com/Velqore/CyberRepo#license">
                         License (MIT, per README)
                       </a>
                     </li>
@@ -1980,7 +2098,7 @@ function HeroSection({
   onOpenTrending: () => void;
 }) {
   return (
-    <section className="relative z-10 overflow-hidden pt-8 pb-10 lg:pt-10 lg:pb-12">
+    <section className="hero-section relative z-10 overflow-hidden pt-8 pb-10 lg:pt-10 lg:pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Hero Left Content */}
@@ -1992,7 +2110,7 @@ function HeroSection({
               <span className="text-zinc-300">UNIVERSAL GITHUB RADAR</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight leading-[1.08] font-display mb-4">
+            <h1 className="hero-title text-4xl sm:text-5xl font-black text-white tracking-tight leading-[1.08] font-display mb-4">
               The Multi-Ecosystem{' '}
               <span className="hologram-gradient-text drop-shadow-[0_0_25px_rgba(34,211,238,0.4)]">
                 Developer Vault
@@ -2000,11 +2118,11 @@ function HeroSection({
               & Intelligence Radar
             </h1>
 
-            <p className="text-zinc-300 text-base leading-relaxed max-w-2xl font-sans mb-5">
+            <p className="hero-copy text-zinc-300 text-base leading-relaxed max-w-2xl font-sans mb-5">
               Explore curated top-tier repositories and live GitHub radar searches across <strong>AI & Agents</strong>, <strong>Cybersecurity & Red Team</strong>, <strong>Digital Forensics</strong>, <strong>Full Stack Web</strong>, <strong>DevOps & Cloud</strong>, and <strong>Systems Engineering</strong>.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-zinc-300 mb-6">
+            <div className="hero-pills flex flex-wrap items-center gap-4 text-xs font-mono text-zinc-300 mb-6">
               <div className="flex items-center gap-2 px-3 py-2 rounded-xl dark-minimal-panel border border-zinc-800">
                 <Code2 className="w-4 h-4 text-cyan-400" />
                 <span>{ECOSYSTEM_COUNT} Ecosystems · {categoriesCount} Categories</span>
@@ -2043,7 +2161,7 @@ function HeroSection({
             </div>
 
             {/* Direct Creator Callout */}
-            <div className="p-3.5 rounded-2xl dark-minimal-panel border border-cyan-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 w-full max-w-2xl shadow-[0_10px_30px_rgba(0,0,0,0.4)]">
+            <div className="hero-creator p-3.5 rounded-2xl dark-minimal-panel border border-cyan-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 w-full max-w-2xl shadow-[0_10px_30px_rgba(0,0,0,0.4)]">
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="w-10 h-10 rounded-xl overflow-hidden border border-cyan-400/60 flex-shrink-0 shadow-[0_0_15px_rgba(34,211,238,0.25)]">
                   <img
@@ -2086,7 +2204,7 @@ function HeroSection({
           </div>
 
           {/* Hero Right: Animated CyberRepo Logo */}
-          <div className="lg:col-span-5 flex justify-center items-center perspective-1000">
+          <div className="hero-logo lg:col-span-5 flex justify-center items-center perspective-1000">
             <CyberRepoLogoAnimation size="hero" />
           </div>
         </div>
@@ -2163,7 +2281,7 @@ const RepoCard3D = React.memo(function RepoCard3D({
         maxTilt={10}
         depth={20}
         onClick={onOpenModal}
-        className="dark-minimal-panel p-5 border border-zinc-800/90 hover:border-cyan-500/40 cursor-pointer flex flex-col justify-between h-full"
+        className="repo-card dark-minimal-panel p-5 border border-zinc-800/90 hover:border-cyan-500/40 cursor-pointer flex flex-col justify-between h-full"
       >
         <div>
           {/* Top Bar */}
@@ -2200,7 +2318,7 @@ const RepoCard3D = React.memo(function RepoCard3D({
                   onClick={(e) => { e.stopPropagation(); onToggleCompare(); }}
                   aria-pressed={!!inCompare}
                   aria-label={inCompare ? `Remove ${name} from compare` : `Add ${name} to compare`}
-                  title="Compare"
+                  title="Compare" data-phone-hide="true"
                   className={`p-2 rounded-lg border transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center ${
                     inCompare
                       ? 'bg-purple-500/20 text-purple-300 border-purple-400'
@@ -2217,7 +2335,7 @@ const RepoCard3D = React.memo(function RepoCard3D({
                   onToast(`Share text copied for ${name}`);
                 }}
                 aria-label={`Copy share text for ${name}`}
-                title="Share"
+                title="Share" data-phone-hide="true"
                 className="p-2 rounded-lg bg-zinc-900 text-zinc-400 hover:text-cyan-300 hover:bg-zinc-800 border border-zinc-800 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
               >
                 <Share2 className="w-3.5 h-3.5" />
@@ -2274,7 +2392,7 @@ const RepoCard3D = React.memo(function RepoCard3D({
             </div>
           )}
           {topics && topics.length > 0 && (
-            <div className="flex items-center gap-1 overflow-hidden">
+            <div className="card-topics flex items-center gap-1 overflow-hidden">
               {topics.slice(0, 2).map((t) => (
                 <span
                   key={t}
@@ -2330,7 +2448,7 @@ function Pagination({
   const pages = getPages();
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-10 p-4 rounded-2xl dark-minimal-panel border border-cyan-500/20">
+    <div className="pagination-bar flex flex-col sm:flex-row items-center justify-between gap-4 mt-10 p-4 rounded-2xl dark-minimal-panel border border-cyan-500/20">
       <div className="text-xs font-mono text-zinc-400">
         PAGE <span className="text-cyan-400 font-bold">{current}</span> OF{' '}
         <span className="text-zinc-200">{total}</span>
@@ -2500,7 +2618,7 @@ function RepoModal({
                 )}
                 {repo.latestRelease && (
                   <a
-                    href={repo.latestRelease.url} target="_blank" rel="noopener noreferrer"
+                    href={repo.latestRelease.url}
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/40 hover:bg-purple-500/25"
                   >
                     RELEASE {repo.latestRelease.tag}
@@ -2512,7 +2630,7 @@ function RepoModal({
                   </span>
                 )}
               </div>
-              <h2 className="text-xl font-bold text-white font-display leading-tight truncate">
+              <h2 className="detail-title text-xl font-bold text-white font-display leading-tight truncate">
                 {repo.name}
               </h2>
             </div>
@@ -2727,8 +2845,6 @@ function RepoModal({
             {repo.homepage && (
               <a
                 href={repo.homepage}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-zinc-900 border border-zinc-700 text-xs font-mono font-bold text-zinc-200 hover:border-cyan-400 transition-all"
               >
                 <Globe className="w-4 h-4 text-cyan-400" />
@@ -2737,8 +2853,6 @@ function RepoModal({
             )}
             <a
               href={repo.url}
-              target="_blank"
-              rel="noopener noreferrer"
               className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 text-xs font-mono font-extrabold hover:brightness-110 shadow-[0_0_20px_rgba(34,211,238,0.4)] transition-all"
             >
               <Github className="w-4 h-4" />
@@ -2913,8 +3027,6 @@ function StatsDashboard({
                 <a
                   key={repo.id}
                   href={repo.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="flex items-center gap-3 p-3.5 rounded-2xl hover:bg-zinc-900 transition-all group border border-transparent hover:border-cyan-500/30"
                 >
                   <span className="text-sm font-mono font-bold text-zinc-500 w-6 text-center flex-shrink-0">
@@ -3024,7 +3136,7 @@ function ViewSkeleton() {
     <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10" aria-label="Loading view">
       <div className="skeleton rounded-2xl border border-zinc-800 h-10 w-72 mb-4" />
       <div className="skeleton rounded-2xl border border-zinc-800 h-6 w-full max-w-xl mb-8" />
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      <div className="repo-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="skeleton rounded-2xl border border-zinc-800 h-44" />
         ))}

@@ -336,3 +336,110 @@ body {
 html {
   scroll-behavior: smooth;
 }
+
+/* ── Phone: page-wise, calm, proper-mobile layout (<=640px) ─────────────
+   Desktop untouched. One ecosystem at a time: swipeable pill bar,
+   compact category chips, 6 repos/page, bottom nav, trimmed cards. */
+.category-chips { display: none; }
+@media (max-width: 640px) {
+  .telemetry-bar { display: none; }
+  .app-shell { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+
+  /* Bottom navigation like a proper mobile app */
+  .mobile-bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(34,211,238,0.25); border-bottom: none;
+    background: rgba(6,8,13,0.94); backdrop-filter: blur(20px);
+    justify-content: space-between; overflow-x: auto; scrollbar-width: none;
+  }
+  .mobile-bottom-nav::-webkit-scrollbar { display: none; }
+  .mobile-bottom-nav button {
+    flex-direction: column; gap: 2px; min-width: 52px; min-height: 52px;
+    padding: 6px 4px; font-size: 10px; border-radius: 12px; flex-shrink: 0;
+  }
+
+  /* Compact hero: title, one line, search CTA — logo/pills/creator trimmed */
+  .hero-section { padding-top: 20px; padding-bottom: 20px; }
+  .hero-title { font-size: 30px; line-height: 1.15; margin-bottom: 10px; }
+  .hero-copy { font-size: 14px; margin-bottom: 14px;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .hero-pills, .hero-logo, .hero-creator { display: none; }
+
+  /* Ecosystem page bar: horizontal snap pills, one page at a time */
+  .eco-panel { padding: 12px; }
+  .eco-bar {
+    display: flex; overflow-x: auto; gap: 8px; padding-bottom: 4px;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .eco-bar::-webkit-scrollbar { display: none; }
+  .eco-btn {
+    flex: 0 0 auto; scroll-snap-align: center; min-height: 48px;
+    padding: 10px 16px; border-radius: 999px; justify-content: center;
+  }
+  .eco-btn-icon { display: none; }
+  .eco-btn-label { min-height: 0; white-space: nowrap; font-size: 13px; }
+  .eco-spotlight { margin-top: 10px; padding: 10px 12px; }
+  .eco-spotlight p { display: none; }
+
+  /* Search: compact, sticky under header */
+  .search-panel { padding: 12px; }
+  .try-search-row, .topic-row { display: none; }
+
+  /* Category chips: one swipeable row instead of sidebar/drawer clutter */
+  .category-chips {
+    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
+    max-width: 80rem; margin: 0 auto 16px; padding: 2px 16px 6px;
+    position: relative; z-index: 20;
+  }
+  .category-chips::-webkit-scrollbar { display: none; }
+  .category-chips .chip {
+    flex: 0 0 auto; scroll-snap-align: start; min-height: 44px;
+    padding: 10px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    color: #a1a1aa; background: rgba(9,9,11,0.7); border: 1px solid #27272a;
+    white-space: nowrap;
+  }
+  .category-chips .chip-active {
+    color: #a5f3fc; border-color: rgba(34,211,238,0.6);
+    background: rgba(34,211,238,0.14);
+  }
+
+  /* Repo pages: calm one-column, whitespace, trimmed metadata */
+  .results-bar { padding: 10px 12px; margin-bottom: 14px; }
+  .repo-grid { gap: 14px; }
+  .repo-card { padding: 16px; border-radius: 16px; }
+  .card-topics, [data-phone-hide="true"] { display: none; }
+
+  /* Pagination: big Prev / Page x of y / Next, thumb friendly */
+  .pagination-bar { flex-direction: row; justify-content: space-between; margin-top: 20px; padding: 12px; }
+  .pagination-bar button { min-height: 48px; min-width: 48px; }
+  .detail-title { white-space: normal; overflow-wrap: anywhere; font-size: 18px; }
+}
+
+/* ── Aesthetic motion: transform/opacity only, reduced-motion safe ────── */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.page-enter { animation: page-enter 0.38s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes pill-pop {
+  0% { transform: scale(0.94); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@media (max-width: 640px) {
+  .hero-section { animation: page-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .eco-bar, .category-chips { scroll-behavior: smooth; }
+  .eco-btn { transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease; }
+  .eco-btn:active, .category-chips .chip:active { transform: scale(0.96); }
+  .eco-btn[data-eco-active="true"] { animation: pill-pop 0.32s ease both; }
+  .category-chips .chip { transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease; }
+  .category-chips .chip-active { animation: pill-pop 0.28s ease both; }
+  .mobile-bottom-nav button { transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease; }
+  .mobile-bottom-nav button:active { transform: scale(0.92); }
+  .repo-card { transition: transform 0.2s ease, border-color 0.2s ease; }
+  .repo-card:active { transform: scale(0.985); }
+  .auth-banner { animation: page-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+}

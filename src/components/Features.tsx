@@ -416,7 +416,7 @@ export function CollectionsView({ repositories, categories, handlers, collection
                     return repo ? (
                       <RepoRow key={full} repo={repo} categoryName={catName(repo.category_id)} handlers={handlers} />
                     ) : (
-                      <a key={full} href={`https://github.com/${full}`} target="_blank" rel="noopener noreferrer"
+                      <a key={full} href={`https://github.com/${full}`}
                         className="flex items-center gap-2 p-3.5 rounded-2xl border border-zinc-800 text-sm text-cyan-300 font-mono">
                         {full} <ChevronRight className="w-4 h-4" />
                       </a>
@@ -492,7 +492,7 @@ export function CompareView({ entries, onRemove, onClear, onToast }: {
                   <th className="text-left p-4 text-zinc-400 font-mono text-xs">METRIC</th>
                   {entries.map((e) => (
                     <th key={e.fullName} className="text-left p-4">
-                      <a href={e.url} target="_blank" rel="noopener noreferrer" className="font-bold text-white font-display hover:text-cyan-300">
+                      <a href={e.url} className="font-bold text-white font-display hover:text-cyan-300">
                         {e.fullName}
                       </a>
                       <button
@@ -596,7 +596,7 @@ export function SubmitReportSection({ onToast }: { onToast: (msg: string) => voi
           </div>
         </div>
         <a
-          href={issueUrl} target="_blank" rel="noopener noreferrer"
+          href={issueUrl}
           onClick={() => onToast('Opening pre-filled GitHub issue…')}
           className="inline-flex items-center gap-2 mt-5 px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 text-sm font-bold min-h-[48px]"
         >
