@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Privacy Policy — CyberRepo Hub</title>
+<meta name="description" content="Privacy Policy for CyberRepo Hub: what Google sign-in data we receive, how bookmarks and collections are stored, and how to delete your data." />
+<link rel="icon" href="/" />
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:#05070c;color:#e4e4e7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.7}
+  .wrap{max-width:820px;margin:0 auto;padding:32px 20px 64px}
+  header{display:flex;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+  .logo{flex:0 0 auto;white-space:nowrap;font-size:15px;width:40px;height:40px;border-radius:11px;background:#0a0e17;border:2px solid #22d3ee;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,monospace;font-weight:900;color:#22d3ee}
+  .logo b{color:#c084fc}
+  header a{color:#fff;text-decoration:none;font-weight:800;font-size:18px}
+  header span{display:block;font-size:12px;color:#a1a1aa;font-weight:400}
+  h1{font-size:34px;line-height:1.2;margin:36px 0 6px;background:linear-gradient(90deg,#22d3ee,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .updated{color:#a1a1aa;font-size:14px;margin-bottom:28px}
+  h2{font-size:20px;margin:32px 0 8px;color:#fff}
+  p,li{color:#d4d4d8}
+  a{color:#22d3ee}
+  ul{padding-left:22px}
+  .card{background:#0a0e17;border:1px solid rgba(34,211,238,.25);border-radius:16px;padding:18px 20px;margin:20px 0}
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);color:#a1a1aa;font-size:14px;display:flex;gap:18px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">&lt;<b>/</b>&gt;</div>
+    <a href="/">CyberRepo Hub<span>Multi-Ecosystem Developer Vault &amp; GitHub Intelligence Radar</span></a>
+  </header>
+
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated: 31 December 2026</p>
+
+  <div class="card">
+    <p><strong>CyberRepo Hub</strong> (https://cyberrepo.dpdns.org) is operated by <strong>Velqore (Ayush Tyagi)</strong>.
+    This policy explains what data the site collects when you use Google sign-in, how your bookmarks and
+    collections are stored, and how you can delete your data. In short: we collect the minimum needed to
+    sync your saved repositories across devices, we do not sell your data, and we do not use advertising trackers.</p>
+  </div>
+
+  <h2>1. Who operates this site</h2>
+  <p>CyberRepo Hub is a curated directory of open-source GitHub repositories across cybersecurity, forensics,
+  AI/LLMs, full-stack web, DevOps and systems engineering. It is maintained by Velqore (Ayush Tyagi).
+  You can contact the operator through the project's GitHub page:
+  <a href="https://github.com/Velqore/CyberRepo">github.com/Velqore/CyberRepo</a> (open an issue) or the
+  creator profile at <a href="https://github.com/Velqore">github.com/Velqore</a>.</p>
+
+  <h2>2. Data we receive when you sign in with Google</h2>
+  <p>Sign-in is optional. Browsing, searching and using the Live Radar work without an account.
+  If you choose <strong>Sign in with Google</strong>, authentication is handled by Supabase Auth using
+  Google as the identity provider. From Google we receive only your basic profile information:</p>
+  <ul>
+    <li>Your name</li>
+    <li>Your email address</li>
+    <li>Your profile picture (avatar) URL</li>
+    <li>A unique user identifier assigned by Supabase Auth</li>
+  </ul>
+  <p>We do not receive your Google password, and we do not request access to your Gmail, Drive, contacts
+  or any other Google service. The sign-in is used solely to identify your account so your saved
+  repositories can follow you across devices.</p>
+
+  <h2>3. Bookmarks and collections we store</h2>
+  <p>When you are signed in, the repositories you bookmark and the collections you create (collection names
+  and the repository names inside them) are stored in a Supabase database table linked to your user ID.
+  Row-level security policies ensure each user can read and write only their own row — no other user can
+  access your library. This data is used only to display and sync your saved repositories.</p>
+
+  <h2>4. Data stored on your device</h2>
+  <p>Whether or not you sign in, the site uses your browser's local storage to remember your bookmarks,
+  collections and preferences on that device, and to keep your sign-in session active (session tokens
+  managed by Supabase Auth). Clearing your browser site data removes this local copy. We do not use
+  advertising cookies or third-party tracking pixels.</p>
+
+  <h2>5. GitHub API usage</h2>
+  <p>Repository information (names, descriptions, stars, forks, languages, licenses) comes from the public
+  GitHub API and a curated catalogue maintained in the project repository. Searches in the Live Radar are
+  sent to GitHub's public search API from your browser. CyberRepo Hub does not send your Google account
+  information to GitHub.</p>
+
+  <h2>6. What we do not do</h2>
+  <ul>
+    <li>We do not sell, rent or trade your personal data.</li>
+    <li>We do not show ads or use advertising/behavioural tracking.</li>
+    <li>We do not collect payment information — the site is free.</li>
+    <li>We do not access your Google account beyond the basic profile listed above.</li>
+  </ul>
+
+  <h2>7. Service providers</h2>
+  <p>We rely on a small number of processors to run the site: <strong>Supabase</strong> (authentication and
+  database hosting for synced bookmarks), <strong>Google</strong> (identity provider for sign-in),
+  <strong>Vercel</strong> (website hosting) and <strong>GitHub</strong> (public repository data and project
+  hosting). Each processes data under its own privacy policy.</p>
+
+  <h2>8. Data retention and deletion</h2>
+  <p>Your synced bookmarks and collections are kept until you delete them or delete your account.
+  You can remove individual bookmarks and collections inside the site at any time. To delete your
+  account and all synced data, contact the operator via
+  <a href="https://github.com/Velqore/CyberRepo/issues">GitHub issues</a> and your user record and
+  library row will be deleted from Supabase. Signing out ends your session on that device; it does not
+  by itself delete synced data.</p>
+
+  <h2>9. Children</h2>
+  <p>CyberRepo Hub is a developer resource directory and is not directed at children under 13. We do not
+  knowingly collect personal data from children.</p>
+
+  <h2>10. Changes to this policy</h2>
+  <p>If this policy changes, the updated version will be published on this page with a new
+  "Last updated" date. Continued use of the site after a change means you accept the updated policy.</p>
+
+  <h2>11. Contact</h2>
+  <p>Questions about this policy or your data: open an issue at
+  <a href="https://github.com/Velqore/CyberRepo/issues">github.com/Velqore/CyberRepo/issues</a> or reach
+  the operator at <a href="https://github.com/Velqore">github.com/Velqore</a>.</p>
+
+  <footer>
+    <a href="/">← Back to CyberRepo Hub</a>
+    <a href="/privacy.html">Privacy Policy</a>
+    <a href="/terms.html">Terms of Service</a>
+    <span>Curated by Velqore (Ayush Tyagi)</span>
+  </footer>
+</div>
+</body>
+</html>
