@@ -485,3 +485,13 @@ html {
      stars/forks live in bottom meta row on phone */
   .repo-card .card-cat { max-width: 150px; }
 }
+
+/* Desktop card-overflow fix (31 Dec): phone keeps single-row top bar —
+   actions (compare/bookmark 44px) pinned top-right, category truncates. */
+@media (max-width: 640px) {
+  .repo-card .card-top { min-height: 44px; margin-bottom: 8px; }
+  .repo-card .card-actions {
+    position: absolute; top: 0; right: 0; margin-top: 0;
+  }
+  .repo-card .card-cat { max-width: 132px; }
+}

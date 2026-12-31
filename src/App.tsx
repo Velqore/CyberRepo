@@ -945,7 +945,7 @@ export default function App() {
 
       {/* Top Cyber Telemetry Status Bar */}
       <div className="telemetry-bar relative z-50 border-b border-white/[0.06] bg-[#06080d]/90 backdrop-blur-md text-[11px] font-mono text-zinc-400">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between">
+        <div className="max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-6 h-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1.5 text-cyan-400 font-semibold">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
@@ -966,6 +966,14 @@ export default function App() {
             </span>
           </div>
           <div className="flex items-center gap-4 text-[10px] text-zinc-500">
+            <a
+              href="https://github.com/Velqore/CyberRepo"
+              className="hidden md:flex items-center gap-1 text-amber-300/90 hover:text-amber-200 font-semibold whitespace-nowrap transition-colors"
+              title="Star CyberRepo on GitHub"
+            >
+              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+              Star on GitHub
+            </a>
             <span className="flex items-center gap-1 text-cyan-400/80">
               <Radio className="w-3 h-3 text-cyan-400 animate-pulse" />
               LIVE TELEMETRY
@@ -977,7 +985,7 @@ export default function App() {
 
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#06080d]/80 backdrop-blur-2xl transition-all">
-        <div className="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="max-w-[1680px] mx-auto px-3 sm:px-5 lg:px-6">
           <div className="flex items-center justify-between gap-2 h-16 min-w-0">
             <div className="flex items-center gap-3">
               <button
@@ -1055,14 +1063,6 @@ export default function App() {
                 <Search className="w-3.5 h-3.5 text-cyan-400" />
                 <kbd className="whitespace-nowrap">Ctrl K</kbd>
               </button>
-
-              <a
-                href="https://github.com/Velqore/CyberRepo"
-                className="hidden md:flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-850 text-xs font-medium whitespace-nowrap text-amber-300 transition-colors border border-amber-500/30 hover:border-amber-400/60 shadow-sm"
-              >
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                <span className="hidden 2xl:inline">Star on GitHub</span>
-              </a>
 
               {authConfigured ? (
                 authUser ? (
@@ -1216,7 +1216,7 @@ export default function App() {
         </Suspense>
       ) : activeView === 'favorites' ? (
         <>
-        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div className="relative z-20 max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-6 pt-6">
           <div className="auth-banner flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl dark-minimal-panel border border-cyan-500/25">
             <p className="text-sm text-zinc-300">
               {authUser
@@ -1270,7 +1270,7 @@ export default function App() {
           />
 
           {/* ──────────────── Multi-Community Ecosystem Tabs ──────────────── */}
-          <div id="vault" className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6 scroll-mt-24">
+          <div id="vault" className="relative z-20 max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-6 mb-6 scroll-mt-24">
             <div className="eco-panel p-4 rounded-2xl dark-minimal-panel border border-cyan-500/20 cyber-hud-corner shadow-lg">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2 text-xs font-mono font-bold text-zinc-300">
@@ -1379,7 +1379,7 @@ export default function App() {
           </div>
 
           {/* ──────────────── Search Controls Bar ──────────────── */}
-          <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5">
+          <div className="relative z-20 max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-6 mb-5">
             <div className="search-panel p-4 rounded-2xl dark-minimal-panel shadow-[0_10px_35px_rgba(0,0,0,0.6)] border border-cyan-500/20 cyber-hud-corner">
               <div className="flex flex-col gap-3">
                 {/* Search mode toggle buttons & Quick Presets */}
@@ -1621,7 +1621,7 @@ export default function App() {
 
           {/* Topic filter pills for curated mode */}
           {searchMode === 'curated' && (
-            <div className="topic-row relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+            <div className="topic-row relative z-20 max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-6 mb-6">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="flex items-center gap-1.5 text-xs text-zinc-400 font-mono font-semibold flex-shrink-0">
                   <Tag className="w-3.5 h-3.5 text-cyan-400" /> TAGS:
@@ -1681,7 +1681,7 @@ export default function App() {
           )}
 
           {/* Main Grid Content */}
-          <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-6 lg:gap-8 pb-16">
+          <div className="relative z-20 max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-6 flex gap-6 lg:gap-8 pb-16">
             {/* Sidebar Categories */}
             {searchMode === 'curated' && (
               <aside
@@ -1957,7 +1957,7 @@ export default function App() {
 
           {/* Footer */}
           <footer className="relative z-20 border-t border-white/[0.08] bg-[#05070c] mt-4 py-10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-6">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                 <div className="md:col-span-2">
                   <div className="flex items-center gap-3 mb-3">
@@ -2213,7 +2213,7 @@ function HeroSection({
 }) {
   return (
     <section className="hero-section relative z-10 overflow-hidden pt-8 pb-10 lg:pt-10 lg:pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Hero Left Content */}
           <div className="lg:col-span-7">
@@ -2397,116 +2397,118 @@ const RepoCard3D = React.memo(function RepoCard3D({
         maxTilt={10}
         depth={20}
         onClick={onOpenModal}
-        className="repo-card dark-minimal-panel p-5 border border-zinc-800/90 hover:border-cyan-500/40 cursor-pointer flex flex-col justify-between h-full"
+        className="repo-card dark-minimal-panel p-5 border border-zinc-800/90 hover:border-cyan-500/40 cursor-pointer flex flex-col justify-between h-full overflow-hidden min-w-0"
       >
         <div>
-          {/* Top Bar */}
-          <div className="flex items-start justify-between gap-2 mb-3.5">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <Icon3D icon={IconComponent} color="cyan" size="sm" />
+          {/* Top Bar: row 1 = icon + category (truncate) + stars;
+              row 2 = badges + actions. Nothing overflows the card. */}
+          <div className="card-top relative mb-3">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="shrink-0"><Icon3D icon={IconComponent} color="cyan" size="sm" /></span>
               <span
-                className={`card-cat card-badge inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold tracking-wider uppercase border ${colorSpec.badge}`}
+                title={categoryName}
+                className={`card-cat card-badge inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold tracking-wider uppercase border whitespace-nowrap overflow-hidden text-ellipsis min-w-0 ${colorSpec.badge}`}
               >
                 {categoryName}
               </span>
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 card-badge card-badge-extra rounded-md text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span className="ml-auto shrink-0">
+            <div className="hidden sm:flex items-center gap-1 text-xs font-mono text-amber-400 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 shrink-0" title={`${stars.toLocaleString()} stars`}>
+              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+              <span>{formatStars(stars)}</span>
+              {forks != null && (
+                <span className="flex items-center gap-1 text-cyan-300" title={`${forks.toLocaleString()} forks`}>
+                  <GitFork className="w-3 h-3" />{formatStars(forks)}
+                </span>
+              )}
+            </div>
+              </span>
+            </div>
+            <div className="card-actions flex items-center gap-1.5 mt-2 min-w-0">
+              <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 card-badge card-badge-extra rounded-md text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 {categoryName === 'Live GitHub' ? 'LIVE' : 'CURATED'}
               </span>
               {(topics?.includes('gem') || (stars <= 3500 && stars > 0)) && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 card-badge card-badge-extra rounded-md text-[9px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 shadow-[0_0_8px_rgba(245,158,11,0.2)]">
+                <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 card-badge card-badge-extra rounded-md text-[9px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 shadow-[0_0_8px_rgba(245,158,11,0.2)] whitespace-nowrap shrink-0">
                   💎 GEM
                 </span>
               )}
-            </div>
-
-            <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 ml-auto shrink-0">
+            <button
+              onClick={handleCopyClone}
+              aria-label={`Copy git clone command for ${name}`} data-phone-hide="true"
+              className="p-1.5 shrink-0 rounded-lg bg-zinc-900 text-zinc-400 hover:text-cyan-300 hover:bg-zinc-800 border border-zinc-800 transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
+              title="Copy git clone command"
+            >
+              <Copy className="w-3.5 h-3.5" />
+            </button>
+            {onToggleCompare && (
               <button
-                onClick={handleCopyClone}
-                aria-label={`Copy git clone command for ${name}`} data-phone-hide="true"
-                className="p-2 rounded-lg bg-zinc-900 text-zinc-400 hover:text-cyan-300 hover:bg-zinc-800 border border-zinc-800 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
-                title="Copy git clone command"
-              >
-                <Copy className="w-3.5 h-3.5" />
-              </button>
-              {onToggleCompare && (
-                <button
-                  onClick={(e) => { e.stopPropagation(); onToggleCompare(); }}
-                  aria-pressed={!!inCompare}
-                  aria-label={inCompare ? `Remove ${name} from compare` : `Add ${name} to compare`}
-                  title="Add to compare"
-                  className={`p-2 rounded-lg border transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center ${
-                    inCompare
-                      ? 'bg-purple-500/20 text-purple-300 border-purple-400'
-                      : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-purple-300'
-                  }`}
-                >
-                  <Scale className="w-3.5 h-3.5" />
-                </button>
-              )}
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigator.clipboard.writeText(repoShareText(name, description, repoDeepLink(name)));
-                  onToast(`Share text copied for ${name}`);
-                }}
-                aria-label={`Copy share text for ${name}`}
-                title="Share" data-phone-hide="true"
-                className="p-2 rounded-lg bg-zinc-900 text-zinc-400 hover:text-cyan-300 hover:bg-zinc-800 border border-zinc-800 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-              </button>
-
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onBookmark();
-                }}
-                aria-pressed={isBookmarked}
-                aria-label={isBookmarked ? `Remove bookmark for ${name}` : `Bookmark ${name}`}
-                className={`p-2 rounded-lg border transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center ${
-                  isBookmarked
-                    ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.3)]'
-                    : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-cyan-300'
+                onClick={(e) => { e.stopPropagation(); onToggleCompare(); }}
+                aria-pressed={!!inCompare}
+                aria-label={inCompare ? `Remove ${name} from compare` : `Add ${name} to compare`}
+                title="Add to compare"
+                className={`p-2 rounded-lg border transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center ${
+                  inCompare
+                    ? 'bg-purple-500/20 text-purple-300 border-purple-400'
+                    : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-purple-300'
                 }`}
-                title={isBookmarked ? 'Remove bookmark' : 'Bookmark repository'}
               >
-                {isBookmarked ? (
-                  <BookmarkCheck className="w-3.5 h-3.5" />
-                ) : (
-                  <Bookmark className="w-3.5 h-3.5" />
-                )}
+                <Scale className="w-3.5 h-3.5" />
               </button>
-
-              {/* Stars/forks: top row on sm+, bottom meta row on phone (top row overflows 360px) */}
-              <div className="hidden sm:flex items-center gap-1 text-xs font-mono text-amber-400 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 shrink-0" title={`${stars.toLocaleString()} stars`}>
-                <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                <span>{formatStars(stars)}</span>
-                {forks != null && (
-                  <span className="flex items-center gap-1 text-cyan-300" title={`${forks.toLocaleString()} forks`}>
-                    <GitFork className="w-3 h-3" />{formatStars(forks)}
-                  </span>
-                )}
+            )}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                navigator.clipboard.writeText(repoShareText(name, description, repoDeepLink(name)));
+                onToast(`Share text copied for ${name}`);
+              }}
+              aria-label={`Copy share text for ${name}`}
+              title="Share" data-phone-hide="true"
+              className="p-1.5 shrink-0 rounded-lg bg-zinc-900 text-zinc-400 hover:text-cyan-300 hover:bg-zinc-800 border border-zinc-800 transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onBookmark();
+              }}
+              aria-pressed={isBookmarked}
+              aria-label={isBookmarked ? `Remove bookmark for ${name}` : `Bookmark ${name}`}
+              className={`p-2 rounded-lg border transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center ${
+                isBookmarked
+                  ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.3)]'
+                  : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-cyan-300'
+              }`}
+              title={isBookmarked ? 'Remove bookmark' : 'Bookmark repository'}
+            >
+              {isBookmarked ? (
+                <BookmarkCheck className="w-3.5 h-3.5" />
+              ) : (
+                <Bookmark className="w-3.5 h-3.5" />
+              )}
+            </button>
               </div>
             </div>
           </div>
 
           {/* Repository Title */}
-          <div className="flex items-center gap-2 mb-2">
+          <div className="flex items-center gap-2 mb-2 min-w-0">
             <Github className="w-4 h-4 text-cyan-400/80 flex-shrink-0" />
-            <h3 className="font-bold text-white group-hover:text-cyan-300 transition-colors text-sm font-display leading-tight truncate">
+            <h3 className="font-bold text-white group-hover:text-cyan-300 transition-colors text-sm font-display leading-tight truncate min-w-0">
               {name}
             </h3>
           </div>
 
           {/* Description */}
-          <p className="card-desc text-xs text-zinc-300 leading-relaxed line-clamp-2 mb-4 font-sans">
+          <p className="card-desc text-xs text-zinc-300 leading-relaxed line-clamp-2 mb-4 font-sans break-words min-w-0">
             {description ?? 'No description provided by author.'}
           </p>
         </div>
 
         {/* Bottom Meta */}
-        <div className="flex items-center gap-3 text-xs text-zinc-400 font-mono pt-2 border-t border-zinc-850">
+        <div className="flex items-center gap-3 text-xs text-zinc-400 font-mono pt-2 border-t border-zinc-850 min-w-0 overflow-hidden">
           {language && (
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: getLanguageColor(language) }} />
@@ -2523,11 +2525,11 @@ const RepoCard3D = React.memo(function RepoCard3D({
             )}
           </div>
           {topics && topics.length > 0 && (
-            <div className="card-topics flex items-center gap-1 overflow-hidden">
+            <div className="card-topics flex items-center gap-1 overflow-hidden min-w-0">
               {topics.slice(0, 2).map((t) => (
                 <span
                   key={t}
-                  className="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-400 text-[9px] font-mono truncate"
+                  className="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-400 text-[9px] font-mono truncate max-w-[72px]"
                 >
                   #{t}
                 </span>
@@ -3057,7 +3059,7 @@ function StatsDashboard({
   const maxCatCount = catDist[0]?.count ?? 1;
 
   return (
-    <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+    <div className="relative z-20 max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-6 py-12 space-y-10">
       <div>
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono mb-3">
           <BarChart3 className="w-3.5 h-3.5 text-cyan-400" />
@@ -3264,7 +3266,7 @@ function EmptyState({ onClear }: { onClear?: () => void }) {
 
 function ViewSkeleton() {
   return (
-    <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10" aria-label="Loading view">
+    <div className="relative z-20 max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-6 py-10" aria-label="Loading view">
       <div className="skeleton rounded-2xl border border-zinc-800 h-10 w-72 mb-4" />
       <div className="skeleton rounded-2xl border border-zinc-800 h-6 w-full max-w-xl mb-8" />
       <div className="repo-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">

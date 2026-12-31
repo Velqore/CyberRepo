@@ -80,7 +80,7 @@ function SectionShell({ icon: Icon, eyebrow, title, subtitle, children }: {
   icon: React.ElementType; eyebrow: string; title: string; subtitle: string; children: React.ReactNode;
 }) {
   return (
-    <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="relative z-20 max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-6 py-10">
       <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono mb-3">
         <Icon className="w-3.5 h-3.5 text-cyan-400" /> <span>{eyebrow}</span>
       </div>
@@ -555,7 +555,7 @@ export function SubmitReportSection({ onToast }: { onToast: (msg: string) => voi
   }, [mode, repoUrl, note]);
 
   return (
-    <section aria-label="Submit or report a repository" className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+    <section aria-label="Submit or report a repository" className="relative z-20 max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-6 pb-14">
       <div className="p-5 sm:p-6 rounded-3xl dark-minimal-panel border border-cyan-500/20">
         <h3 className="text-lg font-bold text-white font-display mb-1">Grow the Vault</h3>
         <p className="text-sm text-zinc-400 mb-5">
