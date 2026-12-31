@@ -229,7 +229,6 @@ interface ModalRepo {
   topics: string[];
   categoryName: string;
   categoryColor: string;
-  forks?: number;
   watchers?: number;
   openIssues?: number;
   license?: string | null;
@@ -2353,6 +2352,7 @@ const RepoCard3D = React.memo(function RepoCard3D({
   description: string | null;
   url: string;
   stars: number;
+  forks?: number | null;
   language: string | null;
   topics: string[];
   categoryName: string;
@@ -2478,7 +2478,8 @@ const RepoCard3D = React.memo(function RepoCard3D({
                 )}
               </button>
 
-              <div className="flex items-center gap-1 text-xs font-mono text-amber-400 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20" title={`${stars.toLocaleString()} stars`}>
+              {/* Stars/forks: top row on sm+, bottom meta row on phone (top row overflows 360px) */}
+              <div className="hidden sm:flex items-center gap-1 text-xs font-mono text-amber-400 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 shrink-0" title={`${stars.toLocaleString()} stars`}>
                 <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                 <span>{formatStars(stars)}</span>
                 {forks != null && (
@@ -2512,6 +2513,15 @@ const RepoCard3D = React.memo(function RepoCard3D({
               <span className="text-xs text-zinc-300">{language}</span>
             </div>
           )}
+          <div className="flex sm:hidden items-center gap-1 text-xs font-mono text-amber-400 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 shrink-0" title={`${stars.toLocaleString()} stars`}>
+            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+            <span>{formatStars(stars)}</span>
+            {forks != null && (
+              <span className="flex items-center gap-1 text-cyan-300" title={`${forks.toLocaleString()} forks`}>
+                <GitFork className="w-3 h-3" />{formatStars(forks)}
+              </span>
+            )}
+          </div>
           {topics && topics.length > 0 && (
             <div className="card-topics flex items-center gap-1 overflow-hidden">
               {topics.slice(0, 2).map((t) => (
